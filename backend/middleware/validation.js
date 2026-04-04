@@ -61,19 +61,6 @@ export const schemas = {
     content: Joi.string().min(1).max(1000).required(),
   }),
 
-  addMilestone: Joi.object({
-    title: Joi.string().min(2).max(120).required(),
-    description: Joi.string().max(1000).allow("").optional(),
-    targetAmount: Joi.number().min(0).required(),
-  }),
-
-  updateMilestone: Joi.object({
-    title: Joi.string().min(2).max(120).optional(),
-    description: Joi.string().max(1000).allow("").optional(),
-    targetAmount: Joi.number().min(0).optional(),
-    achieved: Joi.boolean().optional(),
-  }).min(1),
-
   sendMessage: Joi.object({
     content: Joi.string().min(1).max(2000).required(),
     messageType: Joi.string().valid("text", "file", "image").default("text"),

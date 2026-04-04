@@ -1,14 +1,17 @@
 import express from "express";
 import { Chat, Message } from "../models/Chat.js";
-import User from "../models/User.js";
 import { validateRequest, schemas } from "../middleware/validation.js";
 import { io } from "../server.js";
-import { addMessageToFirestore, getMessagesFromFirestore } from "../utils/firebaseChat.js";
+import {
+  getMessagesFromFirestore,
+  addMessageToFirestore,
+} from "../utils/firebaseChat.js";
 import { syncMessageToMongo } from "../services/chatSyncWorker.js";
-import { sendNotification } from "../controllers/notificationController.js";
+import User from "../models/User.js";
 
 const router = express.Router();
 
+// Get all chats for current user
 router.get("/", async (req, res) => {
   try {
     const chats = await Chat.find({
@@ -25,6 +28,7 @@ router.get("/", async (req, res) => {
   }
 });
 
+// Get or create chat between users
 router.post("/create", async (req, res) => {
   try {
     const { participantId } = req.body;
@@ -34,15 +38,19 @@ router.post("/create", async (req, res) => {
     }
 
     if (participantId === req.user._id.toString()) {
-      return res.status(400).json({ message: "Cannot create chat with yourself" });
+      return res
+        .status(400)
+        .json({ message: "Cannot create chat with yourself" });
     }
 
+    // Check if chat already exists
     let chat = await Chat.findOne({
       participants: { $all: [req.user._id, participantId] },
       isGroupChat: false,
     }).populate("participants", "name profilePicture lastActive");
 
     if (!chat) {
+      // Create new chat
       chat = new Chat({
         participants: [req.user._id, participantId],
         isGroupChat: false,
@@ -59,61 +67,100 @@ router.post("/create", async (req, res) => {
   }
 });
 
+// Get messages for a specific chat
 router.get("/:chatId/messages", async (req, res) => {
   try {
-    const { limit = 50 } = req.query;
+    const { limit = 50, page = 1 } = req.query; // page ignored for Firestore simple fetch
+    const parsedLimit = Number.parseInt(limit, 10) || 50;
+    const parsedPage = Number.parseInt(page, 10) || 1;
 
     const chat = await Chat.findById(req.params.chatId);
     if (!chat) {
       return res.status(404).json({ message: "Chat not found" });
     }
-
-    const isParticipant = chat.participants.some(
-      (participant) => participant.toString() === req.user._id.toString()
-    );
-    if (!isParticipant) {
+    if (!chat.participants.includes(req.user._id)) {
       return res.status(403).json({ message: "Access denied" });
     }
 
-    const rawMessages = await getMessagesFromFirestore(
-      req.params.chatId,
-      parseInt(limit)
-    );
+    // Fetch from Firestore, fallback to Mongo on auth errors
+    try {
+      const rawMessages = await getMessagesFromFirestore(
+        req.params.chatId,
+        parsedLimit,
+      );
 
-    const senderIds = [...new Set(rawMessages.map((message) => message.senderId))];
-    const users = await User.find({ _id: { $in: senderIds } }).select(
-      "name profilePicture"
-    );
-    const userMap = new Map(users.map((user) => [user._id.toString(), user]));
+      // Collect unique senderIds and fetch user profiles from Mongo
+      const senderIds = [...new Set(rawMessages.map((m) => m.senderId))];
+      const users = await User.find({ _id: { $in: senderIds } }).select(
+        "name profilePicture",
+      );
+      const userMap = new Map(users.map((u) => [u._id.toString(), u]));
 
-    const messages = rawMessages.map((message) => ({
-      _id: message._id,
-      chat: message.chat,
-      sender: userMap.get(message.senderId)?.toObject
-        ? userMap.get(message.senderId)
-        : { _id: message.senderId, name: "Unknown User" },
-      content: message.content,
-      messageType: message.messageType,
-      createdAt: message.createdAt,
-      readBy: message.readBy || [],
-      edited: message.edited,
-      editedAt: message.editedAt,
+      const messages = rawMessages.map((m) => ({
+        _id: m._id,
+        chat: m.chat,
+        sender: userMap.get(m.senderId)?.toObject
+          ? userMap.get(m.senderId)
+          : { _id: m.senderId, name: "Unknown User" },
+        content: m.content,
+        messageType: m.messageType,
+        createdAt: m.createdAt,
+        readBy: m.readBy || [],
+        edited: m.edited,
+        editedAt: m.editedAt,
+      }));
+
+      return res.json({
+        messages,
+        pagination: {
+          currentPage: 1,
+          totalPages: 1,
+          totalItems: messages.length,
+        },
+      });
+    } catch (e) {
+      console.error("[ChatRoute] Firestore fetch error:", e.message);
+      // Continue with Mongo fallback
+    }
+
+    const totalItems = await Message.countDocuments({
+      chat: req.params.chatId,
+    });
+    const totalPages = Math.max(1, Math.ceil(totalItems / parsedLimit));
+    const mongoMessages = await Message.find({ chat: req.params.chatId })
+      .populate("sender", "name profilePicture")
+      .sort({ createdAt: -1 })
+      .skip((parsedPage - 1) * parsedLimit)
+      .limit(parsedLimit)
+      .lean();
+
+    const messages = mongoMessages.reverse().map((m) => ({
+      _id: m._id,
+      chat: m.chat,
+      sender: m.sender || { _id: m.sender, name: "Unknown User" },
+      content: m.content,
+      messageType: m.messageType,
+      createdAt: m.createdAt,
+      readBy: m.readBy || [],
+      edited: m.edited,
+      editedAt: m.editedAt,
     }));
 
     res.json({
       messages,
       pagination: {
-        currentPage: 1,
-        totalPages: 1,
-        totalItems: messages.length,
+        currentPage: parsedPage,
+        totalPages,
+        totalItems,
       },
     });
   } catch (error) {
-    console.error("Get messages error:", error);
+    console.error("Get messages (Firestore) error:", error);
     res.status(500).json({ message: "Server error" });
   }
 });
 
+// Send message
 router.post(
   "/:chatId/messages",
   validateRequest(schemas.sendMessage),
@@ -126,86 +173,118 @@ router.post(
       if (!chat) {
         return res.status(404).json({ message: "Chat not found" });
       }
-
-      const isParticipant = chat.participants.some(
-        (participant) => participant.toString() === req.user._id.toString()
-      );
-      if (!isParticipant) {
+      if (!chat.participants.includes(req.user._id)) {
         return res.status(403).json({ message: "Access denied" });
       }
 
-      let fbMessage;
+      const sender = await User.findById(req.user._id).select(
+        "name profilePicture",
+      );
+
+      // Write to Firestore for real-time messaging, fallback to Mongo if unavailable
+      let apiMessage;
       try {
-        fbMessage = await addMessageToFirestore(chatId, {
+        const fbMessage = await addMessageToFirestore(chatId, {
           senderId: req.user._id.toString(),
           content,
           messageType,
         });
-      } catch (error) {
-        if (error.message === "FIREBASE_NOT_INITIALIZED") {
-          return res.status(503).json({ message: "Realtime messaging not configured" });
-        }
-        throw error;
-      }
 
-      const sender = await User.findById(req.user._id).select("name profilePicture");
-      const apiMessage = {
-        _id: fbMessage._id,
-        chat: chatId,
-        sender,
-        content,
-        messageType,
-        createdAt: fbMessage.createdAt,
-        readBy: fbMessage.readBy,
-        edited: false,
-        editedAt: null,
-      };
+        apiMessage = {
+          _id: fbMessage._id,
+          chat: chatId,
+          sender,
+          content,
+          messageType,
+          createdAt: fbMessage.createdAt,
+          readBy: fbMessage.readBy,
+          edited: false,
+          editedAt: null,
+        };
 
-      setImmediate(() => {
-        syncMessageToMongo(fbMessage, chatId);
-      });
-
-      const otherParticipants = chat.participants.filter(
-        (participantId) => participantId.toString() !== req.user._id.toString()
-      );
-
-      for (const participantId of otherParticipants) {
-        io.to(`user_${participantId}`).emit("new_message", { chatId, message: apiMessage });
-
-        await sendNotification({
-          recipient: participantId,
-          sender: req.user._id,
-          type: "message_received",
-          title: "New message",
-          message: `${req.user.name} sent you a message`,
-          relatedItem: { itemType: "chat", itemId: chatId },
-          actionUrl: "/chat",
+        // Fire-and-forget sync to Mongo for archival & lastMessage reference
+        setImmediate(() => {
+          syncMessageToMongo(fbMessage, chatId);
         });
+      } catch (e) {
+        if (e.message === "FIREBASE_NOT_INITIALIZED") {
+          console.warn(
+            "[ChatRoute] Firestore not initialized; using Mongo fallback.",
+          );
+        } else {
+          console.warn(
+            "[ChatRoute] Firestore send error; using Mongo fallback:",
+            e.message,
+          );
+        }
+
+        const mongoMessage = await Message.create({
+          chat: chatId,
+          sender: req.user._id,
+          content,
+          messageType,
+          readBy: [{ user: req.user._id, readAt: new Date() }],
+        });
+
+        await Chat.findByIdAndUpdate(chatId, {
+          lastMessage: mongoMessage._id,
+          lastActivity: new Date(),
+        });
+
+        apiMessage = {
+          _id: mongoMessage._id,
+          chat: chatId,
+          sender,
+          content,
+          messageType,
+          createdAt: mongoMessage.createdAt,
+          readBy: mongoMessage.readBy,
+          edited: mongoMessage.edited,
+          editedAt: mongoMessage.editedAt || null,
+        };
       }
 
-      io.to(`chat_${chatId}`).emit("new_message", { chatId, message: apiMessage });
+      // Emit to other participants via Socket.IO
+      const otherParticipants = chat.participants.filter(
+        (p) => p.toString() !== req.user._id.toString(),
+      );
+      otherParticipants.forEach((participantId) => {
+        io.to(`user_${participantId}`).emit("new_message", {
+          chatId,
+          message: apiMessage,
+        });
+      });
+      // Also emit to chat room for participants currently viewing it
+      io.to(`chat_${chatId}`).emit("new_message", {
+        chatId,
+        message: apiMessage,
+      });
 
       res.status(201).json({ message: apiMessage });
     } catch (error) {
-      console.error("Send message error:", error);
+      console.error(
+        "Send message (Firestore) error:",
+        error.message,
+        error.stack,
+      );
       res.status(500).json({ message: "Server error" });
     }
-  }
+  },
 );
 
+// Mark messages as read
 router.post("/:chatId/read", async (req, res) => {
   try {
     const { chatId } = req.params;
 
     const chat = await Chat.findById(chatId);
+
     if (!chat) {
       return res.status(404).json({ message: "Chat not found" });
     }
 
-    const isParticipant = chat.participants.some(
-      (participant) => participant.toString() === req.user._id.toString()
-    );
-    if (!isParticipant) {
+    // Check if user is participant
+    if (!chat.participants.includes(req.user._id)) {
       return res.status(403).json({ message: "Access denied" });
     }
 
@@ -216,7 +295,7 @@ router.post("/:chatId/read", async (req, res) => {
       },
       {
         $push: { readBy: { user: req.user._id, readAt: new Date() } },
-      }
+      },
     );
 
     res.json({ message: "Messages marked as read" });

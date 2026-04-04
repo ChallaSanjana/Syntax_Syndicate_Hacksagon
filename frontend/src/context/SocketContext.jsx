@@ -6,8 +6,8 @@ import React, {
   useState,
 } from "react";
 import { io } from "socket.io-client";
-import toast from "react-hot-toast";
 import { useAuth } from "./AuthContext";
+import toast from "react-hot-toast";
 
 const SocketContext = createContext(null);
 
@@ -21,12 +21,12 @@ export const SocketProvider = ({ children }) => {
 
   useEffect(() => {
     if (!user || !token) {
+      // ensure cleanup when user logs out
       if (socket) {
         socket.disconnect();
+        setSocket(null);
+        setOnlineUsers(new Set());
       }
-      setSocket(null);
-      setOnlineUsers(new Set());
-      setNotifications([]);
       hasConnectedRef.current = false;
       return;
     }
@@ -34,46 +34,91 @@ export const SocketProvider = ({ children }) => {
     if (hasConnectedRef.current) {
       return;
     }
-
     hasConnectedRef.current = true;
 
-    const rawApiUrl = import.meta.env.VITE_API_URL;
-    const socketUrl =
+    const RAW_API_URL = import.meta.env.VITE_API_URL;
+    const SOCKET_URL =
       import.meta.env.VITE_SOCKET_URL ||
-      (rawApiUrl
-        ? rawApiUrl.replace(/\/?api\/?$/, "")
-        : typeof window !== "undefined"
-        ? window.location.origin
-        : "http://localhost:5000");
-
-    const socketInstance = io(socketUrl, {
+      (RAW_API_URL
+        ? RAW_API_URL.replace(/\/?api\/?$/, "")
+        : import.meta.env.DEV
+          ? "http://localhost:5000"
+          : typeof window !== "undefined"
+            ? window.location.origin
+            : "http://localhost:5000");
+    const socketInstance = io(SOCKET_URL, {
       auth: { token },
-      transports: ["websocket"],
+      transports: ["websocket"], // force websocket to avoid long-poll race issues
       reconnectionAttempts: 5,
       reconnectionDelay: 1000,
     });
 
     setSocket(socketInstance);
 
-    socketInstance.on("new_notification", (notification) => {
-      setNotifications((prev) => [notification, ...prev]);
-      toast.success(notification.title, { duration: 4000 });
+    socketInstance.on("connect", () => {
+      if (import.meta.env.DEV) {
+        console.log("Connected to server");
+      }
     });
 
+    socketInstance.on("disconnect", (reason) => {
+      if (import.meta.env.DEV) {
+        console.log("Disconnected from server:", reason);
+      }
+    });
+
+    socketInstance.on("connect_error", (err) => {
+      console.error("Socket connect error:", err.message);
+    });
+
+    // Notification handlers
+    socketInstance.on("new_notification", (notification) => {
+      setNotifications((prev) => [notification, ...prev]);
+      toast.success(notification.title, {
+        duration: 5000,
+        onClick: () => {
+          if (notification.actionUrl) {
+            window.location.href = notification.actionUrl;
+          }
+        },
+      });
+    });
+
+    // Chat handlers
+    socketInstance.on("new_message", ({ chatId, message }) => {
+      if (import.meta.env.DEV) {
+        console.log("New message received:", { chatId, message });
+      }
+    });
+
+    // User status handlers
     socketInstance.on("user_status_update", ({ userId, status }) => {
       if (status === "online") {
         setOnlineUsers((prev) => new Set(prev).add(userId));
       } else {
         setOnlineUsers((prev) => {
-          const next = new Set(prev);
-          next.delete(userId);
-          return next;
+          const newSet = new Set(prev);
+          newSet.delete(userId);
+          return newSet;
         });
+      }
+    });
+
+    // Typing indicators
+    socketInstance.on("user_typing", ({ userId, chatId }) => {
+      if (import.meta.env.DEV) {
+        console.log(`User ${userId} is typing in chat ${chatId}`);
+      }
+    });
+    socketInstance.on("user_stop_typing", ({ userId, chatId }) => {
+      if (import.meta.env.DEV) {
+        console.log(`User ${userId} stopped typing in chat ${chatId}`);
       }
     });
 
     socketInstance.on("error", (error) => {
       console.error("Socket error:", error);
+      toast.error("Connection error occurred");
     });
 
     return () => {
@@ -84,6 +129,7 @@ export const SocketProvider = ({ children }) => {
     };
   }, [user, token]);
 
+  // Helper functions
   const joinChat = (chatId) => {
     if (socket) {
       socket.emit("join_chat", chatId);
@@ -108,25 +154,51 @@ export const SocketProvider = ({ children }) => {
     }
   };
 
-  const isUserOnline = (userId) => onlineUsers.has(userId);
+  const updateStatus = (status) => {
+    if (socket) {
+      socket.emit("update_status", status);
+    }
+  };
+
+  const markMessageDelivered = (messageId, senderId) => {
+    if (socket) {
+      socket.emit("message_delivered", { messageId, senderId });
+    }
+  };
+
+  const isUserOnline = (userId) => {
+    return onlineUsers.has(userId);
+  };
+
+  const clearNotifications = () => {
+    setNotifications([]);
+  };
 
   const value = {
     socket,
+    onlineUsers,
     notifications,
     joinChat,
     leaveChat,
     startTyping,
     stopTyping,
+    updateStatus,
+    markMessageDelivered,
     isUserOnline,
+    clearNotifications,
   };
 
-  return <SocketContext.Provider value={value}>{children}</SocketContext.Provider>;
+  return (
+    <SocketContext.Provider value={value}>{children}</SocketContext.Provider>
+  );
 };
 
 export const useSocket = () => {
   const context = useContext(SocketContext);
+
   if (!context) {
     throw new Error("useSocket must be used within a SocketProvider");
   }
+
   return context;
 };

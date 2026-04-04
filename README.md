@@ -1,547 +1,643 @@
-# InnovateFund 💡 — Hackathon Submission
-## Connecting Visionary Innovators with Forward-Thinking Investors
+﻿# InnovateFund 💡
 
-> A comprehensive crowdfunding and networking platform bridging the gap between innovators with groundbreaking ideas and investors seeking high-impact opportunities.
+> **Connecting Visionary Innovators with Forward-Thinking Investors**
 
----
+InnovateFund is a comprehensive crowdfunding and networking platform designed to bridge the gap between innovators with groundbreaking ideas and investors seeking high-impact opportunities. Built with modern web technologies, it provides a seamless, real-time experience for discovering, evaluating, and funding the next generation of innovative projects.
 
-## 🎯 Executive Summary
+## 🎯 Why InnovateFund?
 
-**InnovateFund** is a full-stack web application that revolutionizes how innovators and investors connect. Built during a hackathon with a 4-person team, it demonstrates:
+In today's fast-paced innovation landscape, great ideas often struggle to find the right funding, and investors miss opportunities buried in noise. InnovateFund solves this by:
 
-- **Real-time Communication**: Socket.IO powered instant messaging and notifications
-- **Smart Marketplace**: AI-assisted idea discovery and investor matching
-- **User-Centric Design**: Separate experiences optimized for innovators and investors
-- **Production-Ready Architecture**: JWT auth, MongoDB persistence, Firebase storage, responsive UI
+- **🧠 Smart Matching**: AI-powered recommendations match investors with ideas aligned to their interests and investment criteria
+- **💬 Direct Communication**: Real-time chat enables immediate connections between innovators and potential backers
+- **📊 Transparent Tracking**: Milestone-based funding with clear progress indicators builds trust and accountability
+- **🤖 AI Assistance**: Integrated AI assistant helps innovators refine pitches and develop compelling narratives
+- **🔒 Secure & Verified**: JWT authentication, role-based access, and verified user profiles ensure platform integrity
 
-**Project Status**: MVP Complete ✅ | Features Implemented: 25+ | API Endpoints: 20+
+## ✨ Key Features
 
----
+### For Innovators
 
-## 🏆 Competition Details
+- **Idea Showcase**: Create detailed project pages with descriptions, milestones, funding goals, and multimedia
+- **AI-Powered Refinement**: Get intelligent suggestions to improve your pitch and identify potential challenges
+- **Progress Tracking**: Set and track milestones with visual progress indicators
+- **Direct Investor Access**: Message interested investors directly without intermediaries
+- **Community Engagement**: Build reputation through likes, comments, and successful project completion
 
-- **Team Size**: 4 members
-- **Event**: Syntax Syndicate Hackathon
-- **Technology**: Full-stack JavaScript (Node.js + React)
-- **Time to Build**: Hackathon Sprint
-- **Repository**: [d:\innovate_fund](d:\innovate_fund)
+### For Investors
 
----
+- **Curated Discovery**: Browse ideas filtered by category, stage, funding needs, and impact potential
+- **Investment Dashboard**: Track your portfolio, view leaderboards, and monitor project progress
+- **Due Diligence Tools**: Access detailed project information, creator profiles, and milestone histories
+- **Smart Notifications**: Receive real-time alerts for new opportunities matching your criteria
+- **Network Building**: Connect with innovators and fellow investors in your sectors of interest
 
-## ✨ Core Features
+### Platform Capabilities
 
-### 🚀 For Innovators
-- **Create & Showcase Ideas**: Publish detailed project pages with multimedia
-- **AI-Powered Refinement**: Get AI suggestions to improve your pitch
-- **Track Progress**: Set and monitor milestones with visual indicators
-- **Direct Access**: Message interested investors without intermediaries  
-- **Build Reputation**: Earn trust through successful projects and community engagement
+- **Real-time Chat**: Socket.IO powered instant messaging with typing indicators and read receipts
+- **Smart Notifications**: Stay updated on likes, comments, messages, and milestone achievements
+- **Dark Mode**: Full dark theme support for comfortable viewing in any environment
+- **Responsive Design**: Seamless experience across desktop, tablet, and mobile devices
+- **Profile Management**: Rich user profiles with Firebase-backed image storage
+- **Advanced Search**: Filter and discover ideas by multiple criteria
 
-### 💰 For Investors
-- **Curated Discovery**: Browse ideas filtered by category, stage, and funding needs
-- **Investment Dashboard**: Track portfolio and view project progress
-- **Due Diligence**: Access detailed creator profiles and project histories
-- **Smart Alerts**: Real-time notifications for matching opportunities
-- **Network Growth**: Connect with innovators and fellow investors
+## 🛠️ Technology Stack
 
-### 🛠️ Platform Capabilities
-- ✅ Real-time chat with Socket.IO
-- ✅ Smart notifications system
-- ✅ Dark/Light theme support
-- ✅ Mobile-responsive design
-- ✅ Firebase profile image storage
-- ✅ Advanced filtering and search
-- ✅ Milestone tracking system
-- ✅ JWT authentication with refresh tokens
+### Frontend Architecture
 
----
+- **React 18.2** - Modern UI library with hooks and concurrent features
+- **Vite** - Lightning-fast build tool with HMR
+- **React Router v6** - Client-side routing with nested layouts
+- **React Query** - Powerful server state management with caching and automatic refetching
+- **Tailwind CSS** - Utility-first CSS framework for rapid UI development
+- **Framer Motion** - Production-ready animations and gestures
+- **Socket.IO Client** - Real-time bidirectional communication
+- **Axios** - Promise-based HTTP client with interceptors
 
-## 📊 Tech Stack
+### Backend Architecture
 
-### Frontend (React 18 + Vite)
-```
-React 18.2 + Vite + React Router v6
-├── State: React Query + Context API
-├── UI: Tailwind CSS + Framer Motion
-├── Real-time: Socket.IO Client
-├── Forms: React Hook Form
-└── Icons: Lucide React
-```
+- **Node.js** - Scalable JavaScript runtime
+- **Express.js** - Minimal and flexible web application framework
+- **MongoDB** - NoSQL database for flexible document storage
+- **Mongoose** - Elegant MongoDB object modeling
+- **Socket.IO** - Real-time WebSocket server for instant updates
+- **JWT** - Stateless authentication with refresh token support
+- **bcrypt** - Industry-standard password hashing
+- **Firebase Storage** - Cloud file storage for user uploads
+- **Cohere AI** - Advanced language AI for intelligent assistance
+- **Nodemailer** - Email notifications and communications
 
-### Backend (Node.js + Express)
-```
-Node.js + Express.js + Socket.IO
-├── Database: MongoDB + Mongoose
-├── Auth: JWT + bcrypt
-├── Storage: Firebase Storage
-├── Validation: Joi
-├── Security: Helmet.js + CORS + Rate Limiting
-└── AI: Cohere API (optional)
-```
+### Security & Performance
 
-### Infrastructure
-- **Database**: MongoDB Atlas
-- **File Storage**: Firebase Cloud Storage
-- **Real-time**: Socket.IO WebSocket
-- **Email**: Nodemailer integration
+- **Helmet.js** - Security headers and protection against common vulnerabilities
+- **Express Rate Limit** - DDoS protection and abuse prevention
+- **CORS** - Configured cross-origin resource sharing
+- **Input Validation** - Joi-based request validation
+- **Environment Variables** - Secure configuration management
 
----
-
-## 👥 Team Contribution Overview
-
-### Member 1: Backend Infrastructure & Authentication 🔐
-- Express server setup with middleware
-- JWT authentication system
-- MongoDB connection and User schema
-- Auth routes and middleware
-- Security configuration (CORS, rate limiting, Helmet)
-
-### Member 2: Core Features - Ideas & Marketplace 💡
-- Idea CRUD operations and filtering
-- Like and comment system
-- Category and stage management
-- Milestone tracking
-- Social engagement features
-
-### Member 3: Real-time Communication 💬
-- Socket.IO server implementation
-- Chat system with message persistence
-- Notification engine and delivery
-- Real-time event handling
-- Chat history and read receipts
-
-### Member 4: Frontend UI/UX 🎨
-- React component architecture
-- All page implementations
-- Authentication UI flows
-- Dashboard and marketplace UI
-- Chat interface
-- State management with React Query
-
----
-
-## 🚀 Quick Start Guide
+## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js v16+
-- MongoDB (local or Atlas)
-- Firebase project (for storage)
-- Git
 
-### Installation (3 Steps)
+Before you begin, ensure you have the following installed:
 
-#### Step 1: Backend Setup
+- **Node.js** (v16 or higher) - [Download](https://nodejs.org/)
+- **MongoDB** - Local installation or [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) account
+- **Firebase Account** - For file storage ([Create account](https://console.firebase.google.com))
+- **Cohere API Key** (Optional) - For AI features ([Get key](https://cohere.com/))
+
+### Installation Steps
+
+#### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Niroop8305/InnovateFund.git
+cd InnovateFund
+```
+
+#### 2. Backend Setup
+
 ```bash
 cd backend
 npm install
+
+# Copy environment template
 cp .env.example .env
-# Edit .env with your credentials
-npm run dev  # Runs on http://localhost:5000
+
+# Edit .env with your credentials (see Environment Variables section below)
 ```
 
-#### Step 2: Frontend Setup
+#### 3. Frontend Setup
+
+```bash
+cd ../frontend
+npm install
+
+# Create .env file for frontend
+echo "VITE_API_URL=http://localhost:5000/api" > .env
+```
+
+#### 4. Firebase Configuration
+
+1. Go to [Firebase Console](https://console.firebase.google.com)
+2. Create a new project (or use existing)
+3. Enable **Cloud Storage** in the Storage section
+4. Go to **Project Settings** → **Service Accounts**
+5. Click **Generate New Private Key** and save the JSON file
+6. Copy the entire JSON content to your `.env` file as `FIREBASE_SERVICE_ACCOUNT`
+7. Copy your storage bucket name (format: `your-project.appspot.com`) to `FIREBASE_STORAGE_BUCKET`
+
+#### 5. Seed Mock Data (Optional - for development testing)
+
+```bash
+cd backend
+npm run seed
+# or
+node mockData.js
+```
+
+This will create test accounts and sample data:
+
+- 2 test user accounts (1 innovator, 1 investor)
+- 5 diverse project ideas with milestones
+- Sample notifications and messages
+- Realistic interactions between users
+
+**Note:** Test accounts are already created and displayed on the login page for easy access. Running this script will reset the test data.
+
+#### 6. Start the Application
+
+**Terminal 1 - Backend:**
+
+```bash
+cd backend
+npm run dev
+```
+
+**Terminal 2 - Frontend:**
+
 ```bash
 cd frontend
-npm install
-echo "VITE_API_URL=http://localhost:5000/api" > .env
-npm run dev  # Runs on http://localhost:5173
+npm run dev
 ```
 
-#### Step 3: Seed Demo Data (Optional)
-```bash
-cd backend
-npm run seed  # Creates test accounts and sample ideas
+### 🌐 Access the Application
+
+- **Frontend**: http://localhost:5173
+- **Backend API**: http://localhost:5000
+- **API Health Check**: http://localhost:5000/health
+
+## 🔐 Test Credentials
+
+**Test accounts are pre-configured and displayed on the login page for easy access!**
+
+Simply visit the login page and click the "Use" button next to either account:
+
+### Innovator Account
+
+```
+Email: innovator@test.com
+Password: Test123!
 ```
 
-### Test Credentials
+**Explore:**
 
-**Pre-configured accounts (displayed on login page):**
+- ✓ Create and manage innovative project ideas
+- ✓ Set milestones and track funding progress
+- ✓ Use AI assistant to refine your pitch
+- ✓ Receive notifications when investors show interest
+- ✓ Chat with potential investors
+- ✓ View your reputation score and impact metrics
 
-| Role | Email | Password |
-|------|-------|----------|
-| Innovator | innovator@test.com | Test123! |
-| Investor | investor@test.com | Test123! |
+### Investor Account
 
----
+```
+Email: investor@test.com
+Password: Test123!
+```
+
+**Explore:**
+
+- ✓ Browse and discover innovative projects
+- ✓ Filter ideas by category, stage, and funding needs
+- ✓ Like and comment on ideas
+- ✓ View investment dashboard and leaderboards
+- ✓ Message innovators directly
+- ✓ Track projects you're interested in
+- ✓ Receive notifications for matching opportunities
+
+### Pre-loaded Demo Data
+
+When you log in with test accounts, you'll find:
+
+- **5 Diverse Ideas**: AI healthcare, blockchain supply chain, IoT agriculture, Web3 education, carbon trading
+- **Multiple Categories**: Healthcare, Technology, Environment, Education, Finance
+- **Various Stages**: Concept, Prototype, MVP, Beta
+- **Real Interactions**: Likes, messages, notifications between investor and innovator
+- **Active Chat**: Pre-populated conversation demonstrating investment discussions
+- **Progress Milestones**: Some achieved, some pending to show tracking functionality
+
+**No setup required** - accounts are ready to use immediately!
 
 ## 📁 Project Structure
 
 ```
 InnovateFund/
-├── backend/
-│   ├── config/                 # Database & Firebase configs
-│   ├── controllers/            # Business logic handlers
-│   ├── middleware/             # Auth & validation
-│   ├── models/                 # MongoDB schemas
-│   │   ├── User.js
-│   │   ├── Idea.js
-│   │   ├── Chat.js
-│   │   └── Notification.js
-│   ├── routes/                 # API endpoints
-│   │   ├── auth.js
-│   │   ├── ideas.js
-│   │   ├── chat.js
-│   │   └── notifications.js
-│   ├── services/               # Business services
-│   └── utils/                  # Helpers
-│
-├── frontend/
-│   ├── src/
-│   │   ├── pages/              # Page components (11 pages)
-│   │   ├── components/         # Reusable UI components
-│   │   ├── context/            # Auth, Socket, Theme
-│   │   ├── services/           # API client
-│   │   └── index.css           # Tailwind styles
-│   └── public/                 # Static assets
-│
-└── README.md
+Γö£ΓöÇΓöÇ backend/
+Γöé   Γö£ΓöÇΓöÇ config/         # Database and Firebase configuration
+Γöé   Γö£ΓöÇΓöÇ controllers/    # Business logic
+Γöé   Γö£ΓöÇΓöÇ middleware/     # Auth, validation middleware
+Γöé   Γö£ΓöÇΓöÇ models/         # MongoDB schemas
+Γöé   Γö£ΓöÇΓöÇ routes/         # API routes
+Γöé   Γö£ΓöÇΓöÇ utils/          # Helper functions
+Γöé   ΓööΓöÇΓöÇ server.js       # Entry point
+Γö£ΓöÇΓöÇ frontend/
+Γöé   Γö£ΓöÇΓöÇ src/
+Γöé   Γöé   Γö£ΓöÇΓöÇ components/ # Reusable UI components
+Γöé   Γöé   Γö£ΓöÇΓöÇ context/    # React context providers
+Γöé   Γöé   Γö£ΓöÇΓöÇ pages/      # Page components
+Γöé   Γöé   ΓööΓöÇΓöÇ services/   # API client
+Γöé   ΓööΓöÇΓöÇ public/         # Static assets
+ΓööΓöÇΓöÇ README.md
 ```
-
----
-
-## 🔌 API Overview
-
-### Key Endpoints
-
-| Category | Endpoint | Method | Purpose |
-|----------|----------|--------|---------|
-| **Auth** | `/api/auth/register` | POST | User registration |
-| | `/api/auth/login` | POST | User login |
-| | `/api/auth/me` | GET | Get current user |
-| **Ideas** | `/api/ideas` | GET | List/filter ideas |
-| | `/api/ideas` | POST | Create new idea |
-| | `/api/ideas/:id` | PUT | Update idea |
-| | `/api/ideas/:id/like` | POST | Like idea |
-| | `/api/ideas/:id/comments` | POST | Comment on idea |
-| **Chat** | `/api/chat` | GET | Get conversations |
-| | `/api/chat/create` | POST | Start chat |
-| | `/api/chat/:id/messages` | GET/POST | Messages |
-| **Notifications** | `/api/notifications` | GET | Get notifications |
-| | `/api/notifications/:id/read` | PUT | Mark as read |
-
----
-
-## 🎯 Key Features Breakdown
-
-### 1️⃣ Authentication & Security
-- JWT token-based authentication
-- Password hashing with bcrypt
-- Protected routes and role-based access
-- Refresh token mechanism
-- Session persistence
-
-### 2️⃣ Ideas Management
-- CRUD operations for project ideas
-- Multi-level filtering (category, stage, funding)
-- Milestone tracking with progress indicators
-- Like/unlike functionality
-- Comment system with nested replies
-
-### 3️⃣ Real-time Communication
-- Socket.IO bidirectional messaging
-- Typing indicators
-- Read receipts
-- Message history persistence
-- Online/offline status
-
-### 4️⃣ Notifications
-- Multi-type notifications (likes, comments, messages)
-- Real-time delivery via WebSocket
-- Notification preferences
-- Persistent storage
-- Email integration (optional)
-
-### 5️⃣ User Profiles
-- Separate experiences for innovators and investors
-- Rich profile information
-- Firebase image storage
-- Profile editing capabilities
-- Reputation scoring
-
-### 6️⃣ Dashboard & Analytics
-- Investor portfolio tracking
-- Idea performance metrics
-- Leaderboard functionality
-- Progress visualization
-- Category statistics
-
----
 
 ## ⚙️ Environment Variables
 
-### Backend (.env)
+### Backend Configuration (`backend/.env`)
+
 ```env
 # Database
-MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/innovatefund
+MONGODB_URI=mongodb://localhost:27017/innovatefund
+# Or MongoDB Atlas: mongodb+srv://username:password@cluster.mongodb.net/innovatefund
 
 # Authentication
-JWT_SECRET=your_32_character_random_secret_string
+JWT_SECRET=your_super_secure_random_string_min_32_characters_long
+# Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
-# Server
+# CORS & Frontend
+FRONTEND_URL=http://localhost:5173
+# Production: https://your-domain.vercel.app
+
+# Firebase Storage (paste entire JSON as single line)
+FIREBASE_SERVICE_ACCOUNT={"type":"service_account","project_id":"your-project",...}
+FIREBASE_STORAGE_BUCKET=your-project.appspot.com
+
+# AI Assistant (Optional - platform works without it)
+COHERE_API_KEY=your_cohere_api_key_from_cohere_com
+
+# Email Notifications (Optional)
+EMAIL_USER=your_email@gmail.com
+EMAIL_PASSWORD=your_app_specific_password
+# Gmail: Generate app password at https://myaccount.google.com/apppasswords
+
+# Server Configuration
 PORT=5000
 NODE_ENV=development
-FRONTEND_URL=http://localhost:5173
-
-# Firebase
-FIREBASE_SERVICE_ACCOUNT={"type":"service_account",...}
-FIREBASE_STORAGE_BUCKET=project.appspot.com
-
-# Optional: AI & Email
-COHERE_API_KEY=your_key
-EMAIL_USER=your_email@gmail.com
-EMAIL_PASSWORD=app_specific_password
+# Production: NODE_ENV=production
 ```
 
-### Frontend (.env)
+### Frontend Configuration (`frontend/.env`)
+
 ```env
+# API Endpoint
 VITE_API_URL=http://localhost:5000/api
+# Production: VITE_API_URL=https://your-backend.railway.app/api
 ```
 
----
+### Security Best Practices
 
-## 📊 Database Schema
+⚠️ **IMPORTANT**:
 
-### Collections Overview
-```
-users
-├── id: ObjectId
-├── email: String (unique)
-├── password: String (hashed)
-├── name: String
-├── userType: String (innovator/investor)
-├── profile: Object
-└── createdAt: Date
+- Never commit `.env` files to version control
+- Use strong, randomly generated JWT secrets (minimum 32 characters)
+- Rotate secrets regularly in production
+- Use environment-specific variables for different deployments
+- Enable Firebase security rules to protect storage
+- Use MongoDB authentication and IP whitelisting in production
 
-ideas
-├── id: ObjectId
-├── title: String
-├── description: String
-├── creatorId: ObjectId (ref: users)
-├── category: String
-├── fundingGoal: Number
-├── stage: String
-├── likes: [ObjectId]
-├── comments: [Object]
-├── milestones: [Object]
-└── createdAt: Date
+## 📚 API Documentation
 
-chats
-├── id: ObjectId
-├── participants: [ObjectId]
-├── messages: [Object]
-├── lastMessage: String
-└── updatedAt: Date
+### Base URL
 
-notifications
-├── id: ObjectId
-├── userId: ObjectId (ref: users)
-├── type: String
-├── message: String
-├── read: Boolean
-└── createdAt: Date
-```
+- Development: `http://localhost:5000/api`
+- Production: `https://your-domain.com/api`
 
----
+### Authentication Endpoints
 
-## 🌐 Real-time Events (Socket.IO)
+| Method | Endpoint             | Description                            | Auth Required |
+| ------ | -------------------- | -------------------------------------- | ------------- |
+| POST   | `/api/auth/register` | Register new user (innovator/investor) | No            |
+| POST   | `/api/auth/login`    | Login and receive JWT token            | No            |
+| GET    | `/api/auth/me`       | Get current authenticated user         | Yes           |
 
-### Client-to-Server Events
-```javascript
-socket.emit('user:join', { userId, username })
-socket.emit('chat:message', { chatId, message })
-socket.emit('idea:like', { ideaId })
-socket.emit('typing', { chatId, isTyping })
-```
+### Idea Management
 
-### Server-to-Client Events
-```javascript
-socket.on('message:new', (message) => { ... })
-socket.on('notification:new', (notification) => { ... })
-socket.on('idea:updated', (idea) => { ... })
-socket.on('user:online', (userId) => { ... })
-```
+| Method | Endpoint                  | Description                             | Auth Required      |
+| ------ | ------------------------- | --------------------------------------- | ------------------ |
+| GET    | `/api/ideas`              | List all published ideas (with filters) | No                 |
+| GET    | `/api/ideas/:id`          | Get detailed idea information           | No                 |
+| POST   | `/api/ideas`              | Create new idea                         | Yes (Innovator)    |
+| PUT    | `/api/ideas/:id`          | Update idea details                     | Yes (Creator only) |
+| DELETE | `/api/ideas/:id`          | Delete idea                             | Yes (Creator only) |
+| POST   | `/api/ideas/:id/like`     | Like/unlike an idea                     | Yes                |
+| POST   | `/api/ideas/:id/comments` | Add comment to idea                     | Yes                |
 
----
+### Chat & Messaging
 
-## 🧪 Testing Guide
+| Method | Endpoint                 | Description                   | Auth Required |
+| ------ | ------------------------ | ----------------------------- | ------------- |
+| GET    | `/api/chat`              | Get user's chat conversations | Yes           |
+| POST   | `/api/chat/create`       | Create new chat               | Yes           |
+| GET    | `/api/chat/:id/messages` | Get chat messages             | Yes           |
+| POST   | `/api/chat/:id/messages` | Send message                  | Yes           |
+| POST   | `/api/chat/:id/read`     | Mark messages as read         | Yes           |
 
-### Test User Accounts
-1. **Innovator Account**
-   - Email: `innovator@test.com`
-   - Password: `Test123!`
-   - Can: Create ideas, view investor profiles, chat
+### User Profiles
 
-2. **Investor Account**
-   - Email: `investor@test.com`
-   - Password: `Test123!`
-   - Can: Browse ideas, send messages, view dashboards
+| Method | Endpoint                     | Description            | Auth Required |
+| ------ | ---------------------------- | ---------------------- | ------------- |
+| GET    | `/api/users/profile/:id`     | Get user profile       | No            |
+| PUT    | `/api/users/profile`         | Update own profile     | Yes           |
+| POST   | `/api/users/profile-picture` | Upload profile picture | Yes           |
+| DELETE | `/api/users/profile-picture` | Delete profile picture | Yes           |
 
-### Demo Workflow
-1. Login as **innovator** → Create a new idea
-2. Login as **investor** → Browse ideas, like/comment
-3. Start chat between accounts → Send real-time messages
-4. Receive notifications in real-time
-5. Track notifications and view read receipts
+### Notifications
 
----
+| Method | Endpoint                      | Description               | Auth Required |
+| ------ | ----------------------------- | ------------------------- | ------------- |
+| GET    | `/api/notifications`          | Get user notifications    | Yes           |
+| PUT    | `/api/notifications/:id/read` | Mark notification as read | Yes           |
+| DELETE | `/api/notifications/:id`      | Delete notification       | Yes           |
 
-## 🚀 Deployment Ready
+### Investor Features
 
-### Backend Deployment (Railway/Render)
-```bash
-# Environment configured for production
-NODE_ENV=production npm start
+| Method | Endpoint                     | Description              | Auth Required  |
+| ------ | ---------------------------- | ------------------------ | -------------- |
+| GET    | `/api/investors/leaderboard` | Get investor leaderboard | Yes (Investor) |
+| GET    | `/api/investors/dashboard`   | Get investment dashboard | Yes (Investor) |
 
-# All endpoints health-checked
-curl http://localhost:5000/health
-```
+### AI Assistant
 
-### Frontend Deployment (Vercel/Netlify)
-```bash
-npm run build  # Creates optimized production build
-# Deploy dist/ folder
-```
+| Method | Endpoint         | Description                 | Auth Required |
+| ------ | ---------------- | --------------------------- | ------------- |
+| POST   | `/api/ai/assist` | Get AI suggestions for idea | Yes           |
 
-### Database Deployment
-- MongoDB Atlas with IP whitelisting
-- Automatic backups enabled
-- Performance indexes configured
+### Request/Response Examples
 
----
-
-## 📈 Performance Metrics
-
-- **API Response Time**: < 200ms average
-- **Real-time Latency**: < 50ms
-- **Database Query Time**: < 100ms
-- **Frontend Load Time**: < 3s
-- **Lighthouse Score**: 85+
-
----
-
-## 🔒 Security Features
-
-- ✅ JWT authentication with expiration
-- ✅ Password hashing with bcrypt
-- ✅ Rate limiting on all endpoints
-- ✅ CORS protection
-- ✅ Helmet security headers
-- ✅ Input validation with Joi
-- ✅ Environment variable protection
-- ✅ SQL injection prevention
-- ✅ XSS protection
-
----
-
-## 🐛 Known Limitations & Future Work
-
-### Current Limitations
-- Email verification not implemented
-- Payment integration pending
-- Mobile app not available
-- No video upload support
-
-### Future Enhancements (Roadmap)
-- [ ] Stripe payment integration
-- [ ] 2FA authentication
-- [ ] Advanced analytics dashboard
-- [ ] Video pitch support
-- [ ] Mobile applications (React Native)
-- [ ] Smart contracts for funding
-- [ ] LinkedIn integration
-
----
-
-## 📖 Documentation
-
-- [API Documentation](API.md)
-- [Deployment Guide](DEPLOYMENT.md)
-- [Contributing Guidelines](CONTRIBUTING.md)
-- [Security Policy](SECURITY.md)
-
----
-
-## 🤝 Equal Team Contribution
-
-This submission showcases equal contributions from all 4 team members:
-
-| Member | Focus Area | Commits | Features |
-|--------|-----------|---------|----------|
-| 1 | Backend Infrastructure | 6 | Auth, DB, API setup |
-| 2 | Core Features | 6 | Ideas, filtering, engagement |
-| 3 | Real-time Systems | 6 | Chat, notifications, sockets |
-| 4 | Frontend UI/UX | 6 | All pages, components, UX |
-
-Each member has **distinct, measurable commits** visible in the repository history.
-
----
-
-## 🚀 How to Run
+#### Register User
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-team/InnovateFund.git
-cd InnovateFund
+POST /api/auth/register
+Content-Type: application/json
 
-# Terminal 1: Backend
-cd backend && npm install && npm run dev
-
-# Terminal 2: Frontend  
-cd frontend && npm install && npm run dev
-
-# Access the application
-# Frontend: http://localhost:5173
-# Backend: http://localhost:5000
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "SecurePass123!",
+  "userType": "innovator"
+}
 ```
 
----
+#### Create Idea
 
-## 📞 Support & Questions
+```bash
+POST /api/ideas
+Authorization: Bearer <token>
+Content-Type: application/json
 
-For any questions about the implementation:
-- Check `/TEAM_CONTRIBUTION_BREAKDOWN.md` for feature assignments
-- Review the API Documentation in `API.md`
-- Examine git commit history for implementation details
+{
+  "title": "Revolutionary AI Platform",
+  "description": "An AI platform that...",
+  "category": "technology",
+  "fundingGoal": 100000,
+  "stage": "concept",
+  "tags": ["ai", "saas", "b2b"]
+}
+```
 
----
+## 🚀 Deployment Guide
+
+For comprehensive deployment instructions across multiple platforms, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
+### Quick Deployment Options
+
+#### Backend Hosting
+
+- **Railway** (Recommended) - Easy deployment with automatic scaling
+- **Render** - Free tier available with auto-sleep
+- **Heroku** - Traditional PaaS with add-ons
+
+#### Frontend Hosting
+
+- **Vercel** (Recommended) - Optimized for React/Vite with instant deployments
+- **Netlify** - Continuous deployment from Git
+- **GitHub Pages** - Free static hosting
+
+#### Database
+
+- **MongoDB Atlas** (Recommended) - Free tier with 512MB storage
+- Configure IP whitelisting and authentication
+
+#### File Storage
+
+- **Firebase Storage** - Generous free tier, global CDN
+
+### Pre-Deployment Checklist
+
+- [ ] Environment variables configured for production
+- [ ] JWT secret is strong and unique (32+ characters)
+- [ ] CORS configured for production domain
+- [ ] MongoDB connection uses SSL/TLS
+- [ ] Firebase security rules configured
+- [ ] Rate limiting enabled
+- [ ] Error logging configured
+- [ ] Health check endpoint tested
+- [ ] All API endpoints secured with authentication
+- [ ] Frontend API URL points to production backend
+
+### Post-Deployment Testing
+
+```bash
+# Test backend health
+curl https://your-backend.railway.app/health
+
+# Test authentication
+curl -X POST https://your-backend.railway.app/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"investor@test.com","password":"Test123!"}'
+```
+
+## 🏗️ Project Architecture
+
+### High-Level Architecture
+
+```
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ         ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ         ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé   React     ΓöéΓùäΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ   Express    ΓöéΓùäΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ   MongoDB   Γöé
+Γöé  Frontend   Γöé  HTTP/  Γöé   Backend    Γöé  MongooseΓöé   Database  Γöé
+Γöé   (Vite)    Γöé Socket  Γöé   (Node.js)  Γöé         Γöé             Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ         ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ         ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+      Γöé                        Γöé
+      Γöé                        Γöé
+      Γû╝                        Γû╝
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ         ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé  Firebase   Γöé         Γöé   Cohere AI  Γöé
+Γöé   Storage   Γöé         Γöé   (Optional) Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ         ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+```
+
+### Data Flow
+
+1. **User Authentication**: JWT tokens issued on login, stored in localStorage
+2. **Real-time Updates**: Socket.IO connection established after auth
+3. **API Requests**: Axios interceptors add auth headers automatically
+4. **State Management**: React Query caches server data, Context API for global state
+5. **File Uploads**: Direct upload to Firebase, URL stored in MongoDB
+6. **Notifications**: Emitted via Socket.IO, persisted in database for offline delivery
+
+## 🤝 Contributing
+
+We welcome contributions from the community! Please read our [CONTRIBUTING.md](CONTRIBUTING.md) for detailed guidelines.
+
+### Quick Contribution Guide
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+### Development Guidelines
+
+- Follow the existing code style and conventions
+- Write meaningful commit messages
+- Add comments for complex logic
+- Update documentation for new features
+- Test your changes thoroughly before submitting
+
+## 🔒 Security
+
+Security is a top priority. Please read our [SECURITY.md](SECURITY.md) for:
+
+- Reporting vulnerabilities
+- Security best practices
+- Known security considerations
+- Incident response procedures
+
+**Found a security issue?** Please email: nirooppapani8305@gmail.com
 
 ## 📄 License
 
-MIT License - See [LICENSE](LICENSE) file for details
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 👨‍💻 Author
+
+**Niroop Papani**
+
+- GitHub: [@Niroop8305](https://github.com/Niroop8305)
+- Email: nirooppapani8305@gmail.com
+- Portfolio: [Your Portfolio URL]
+
+## 🙏 Acknowledgments
+
+- [Cohere AI](https://cohere.com/) - For powering the AI assistant functionality
+- [Firebase](https://firebase.google.com/) - For reliable cloud storage
+- [MongoDB](https://www.mongodb.com/) - For flexible document database
+- [Socket.IO](https://socket.io/) - For real-time communication
+- All open-source contributors and maintainers
+
+## 📸 Screenshots & Demo
+
+### Landing Page
+
+![Landing Page](https://via.placeholder.com/800x400/667eea/ffffff?text=Add+Your+Screenshot+Here)
+
+### Ideas Dashboard
+
+![Ideas Dashboard](https://via.placeholder.com/800x400/667eea/ffffff?text=Add+Your+Screenshot+Here)
+
+### Real-time Chat
+
+![Chat Interface](https://via.placeholder.com/800x400/667eea/ffffff?text=Add+Your+Screenshot+Here)
+
+### AI Assistant
+
+![AI Assistant](https://via.placeholder.com/800x400/667eea/ffffff?text=Add+Your+Screenshot+Here)
+
+> **Note**: Replace placeholder images with actual screenshots of your application
+
+## 🐛 Known Issues & Limitations
+
+- Email verification not yet implemented (planned for v2.0)
+- Payment integration for actual funding pending (Stripe integration planned)
+- Mobile app not available (React Native version in roadmap)
+- No video upload support yet (file type limitation)
+
+**Found a bug?** Please [open an issue](https://github.com/Niroop8305/InnovateFund/issues) with detailed reproduction steps.
+
+## 🗺️ Roadmap & Future Enhancements
+
+### Version 2.0 (Q1 2026)
+
+- [ ] Stripe payment integration for actual funding
+- [ ] Email verification and 2FA authentication
+- [ ] Advanced analytics dashboard for innovators
+- [ ] Video pitch support with encoding
+
+### Version 2.1 (Q2 2026)
+
+- [ ] Multi-language support (i18n)
+- [ ] Advanced search with Elasticsearch
+- [ ] Batch notifications and email digests
+- [ ] Export reports (PDF/CSV)
+
+### Version 3.0 (Q3 2026)
+
+- [ ] Mobile applications (iOS/Android)
+- [ ] Smart contracts for automated funding
+- [ ] AI-powered investment recommendations
+- [ ] Integration with LinkedIn and other platforms
+
+## 💼 Use Cases
+
+### For Startup Founders
+
+"Pitch your MVP to investors without going through intermediaries. Track interest and engage directly."
+
+### For Angel Investors
+
+"Discover pre-vetted opportunities in your sectors of interest. Due diligence tools help you make informed decisions."
+
+### For Corporate Innovation Teams
+
+"Source external innovation to complement internal R&D. Direct access to cutting-edge projects."
+
+### For Incubators & Accelerators
+
+"Connect your portfolio companies with the right investors. Track progress and measure impact."
+
+## ⚡ Performance & Scalability
+
+- **Response Time**: Average API response < 200ms
+- **Real-time Latency**: Socket.IO messages < 50ms
+- **Database Queries**: Optimized with indexes, average query time < 100ms
+- **Caching Strategy**: React Query caching reduces redundant API calls by 60%
+- **Horizontal Scaling**: Stateless architecture enables easy scaling
+- **CDN Integration**: Firebase serves static assets from global edge locations
+
+## 🧪 Testing
+
+```bash
+# Run backend tests (when implemented)
+cd backend
+npm test
+
+# Run frontend tests (when implemented)
+cd frontend
+npm test
+
+# E2E tests with Cypress (when implemented)
+npm run test:e2e
+```
+
+## 📞 Support & Contact
+
+- **Documentation**: [Full Documentation](https://github.com/Niroop8305/InnovateFund/wiki)
+- **Issues**: [GitHub Issues](https://github.com/Niroop8305/InnovateFund/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/Niroop8305/InnovateFund/discussions)
+- **Email**: nirooppapani8305@gmail.com
+
+## ⭐ Show Your Support
+
+If you find this project useful, please consider:
+
+- Giving it a ⭐ on GitHub
+- Sharing it with your network
+- Contributing to the codebase
+- Reporting bugs and suggesting features
 
 ---
 
-## 🎓 Learning Outcomes
+**Built with ❤️ by [Niroop Papani](https://github.com/Niroop8305)**
 
-This project demonstrates expertise in:
-- ✅ Full-stack MERN development
-- ✅ Real-time WebSocket communication
-- ✅ JWT authentication and authorization
-- ✅ Database design and optimization
-- ✅ RESTful API architecture
-- ✅ React component development
-- ✅ State management (Context + React Query)
-- ✅ UI/UX with Tailwind CSS
-- ✅ Git workflow and team collaboration
-- ✅ Security best practices
-
----
-
-## 🏁 Submission Checklist
-
-- ✅ Full-stack application built
-- ✅ 4 distinct team members with clear contributions
-- ✅ 6 commits per member showing incremental progress
-- ✅ README documentation complete
-- ✅ API endpoints tested and working
-- ✅ Real-time features functional
-- ✅ Database persisted data
-- ✅ Authentication secured
-- ✅ Responsive UI implemented
-- ✅ Demo data seeded for easy testing
-
----
-
-**Built with ❤️ by the Syntax Syndicate Team**
-
-Last Updated: April 3, 2026 | InnovateFund Hackathon Submission v1.0
+_Empowering innovation, one connection at a time._

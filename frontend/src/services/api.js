@@ -90,7 +90,6 @@ export const api = {
     login: (data) => axiosInstance.post("/auth/login", data),
     register: (data) => axiosInstance.post("/auth/register", data),
     getCurrentUser: () => axiosInstance.get("/auth/me"),
-    logout: () => axiosInstance.post("/auth/logout"),
   },
 
   // User endpoints
@@ -106,10 +105,10 @@ export const api = {
     },
     changePassword: (data) =>
       axiosInstance.post("/users/change-password", data),
-    searchUsers: (params) => axiosInstance.get("/users/search", { params }),
     updateNotifications: (enabled) =>
       axiosInstance.put("/users/notifications", { enabled }),
     deleteAccount: () => axiosInstance.delete("/users/delete"),
+    searchUsers: (params) => axiosInstance.get("/users/search", { params }),
     getStats: () => axiosInstance.get("/users/stats"),
   },
 
@@ -128,15 +127,6 @@ export const api = {
     editIdea: (id, data) => axiosInstance.put(`/ideas/${id}`, data),
     likeIdea: (id) => axiosInstance.post(`/ideas/${id}/like`),
     addComment: (id, data) => axiosInstance.post(`/ideas/${id}/comments`, data),
-    getComments: (id) => axiosInstance.get(`/ideas/${id}/comments`),
-    deleteComment: (id, commentId) =>
-      axiosInstance.delete(`/ideas/${id}/comments/${commentId}`),
-    getMilestones: (id) => axiosInstance.get(`/ideas/${id}/milestones`),
-    addMilestone: (id, data) => axiosInstance.post(`/ideas/${id}/milestones`, data),
-    updateMilestone: (id, milestoneId, data) =>
-      axiosInstance.put(`/ideas/${id}/milestones/${milestoneId}`, data),
-    deleteMilestone: (id, milestoneId) =>
-      axiosInstance.delete(`/ideas/${id}/milestones/${milestoneId}`),
     requestCollaboration: (id) =>
       axiosInstance.post(`/ideas/${id}/collaborate`),
   },
@@ -172,6 +162,13 @@ export const api = {
     deleteNotification: (id) => axiosInstance.delete(`/notifications/${id}`),
     updateFCMToken: (token) =>
       axiosInstance.post("/notifications/fcm-token", { token }),
+  },
+
+  // AI endpoints (with extended timeout)
+  ai: {
+    chat: (data) => axiosInstance.post("/ai/chat", data, { timeout: 60000 }), // 60 second timeout for AI
+    getImpactScore: (data) =>
+      axiosInstance.post("/ai/impact-score", data, { timeout: 60000 }),
   },
 };
 

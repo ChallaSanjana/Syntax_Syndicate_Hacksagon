@@ -8,6 +8,7 @@ import {
   Bot,
   ArrowRight,
   Star,
+  CheckCircle,
   Zap,
   Moon,
   Sun,

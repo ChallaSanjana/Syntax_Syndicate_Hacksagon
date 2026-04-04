@@ -1,19 +1,21 @@
 import React, { useState } from "react";
 import { useTheme } from "../../context/ThemeContext";
+import { Moon, Sun } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  Moon,
-  Sun,
-  Lightbulb,
   Home,
+  Lightbulb,
+  Users,
+  MessageSquare,
+  Bot,
+  Bell,
   User,
   LogOut,
   Menu,
   X,
   Settings,
-  MessageSquare,
-  Bell,
+  TrendingUp,
 } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useSocket } from "../../context/SocketContext";
 import { motion, AnimatePresence } from "framer-motion";
@@ -25,16 +27,16 @@ const Navbar = () => {
   const { notifications } = useSocket();
   const location = useLocation();
   const navigate = useNavigate();
-  const { theme, toggleTheme } = useTheme();
 
-  const unreadNotifications = notifications.filter((item) => !item.read).length;
+  const unreadNotifications = notifications.filter((n) => !n.read).length;
+  const { theme, toggleTheme } = useTheme();
 
   const navigationItems = [
     { name: "Dashboard", href: "/dashboard", icon: Home },
     { name: "Ideas", href: "/ideas", icon: Lightbulb },
+    { name: "Investors", href: "/investors", icon: TrendingUp },
     { name: "Chat", href: "/chat", icon: MessageSquare },
-    { name: "Profile", href: "/profile", icon: User },
-    { name: "Settings", href: "/settings", icon: Settings },
+    { name: "AI Assistant", href: "/ai-assistant", icon: Bot },
   ];
 
   const handleLogout = () => {
@@ -92,7 +94,7 @@ const Navbar = () => {
                 <Moon className="w-5 h-5 text-slate-700" />
               )}
             </button>
-
+            {/* Notifications */}
             <Link
               to="/notifications"
               className="relative p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"

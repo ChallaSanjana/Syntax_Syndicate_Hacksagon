@@ -2,13 +2,14 @@ import express from "express";
 import Notification from "../models/Notification.js";
 
 const router = express.Router();
+// Firebase Admin SDK
+import { firebaseAdmin } from "../config/firebase.js";
 
+// Get notifications for current user
 router.get("/", async (req, res) => {
   try {
     const { page = 1, limit = 20, unread = false } = req.query;
-    const parsedPage = parseInt(page);
-    const parsedLimit = parseInt(limit);
-    const skip = (parsedPage - 1) * parsedLimit;
+    const skip = (page - 1) * limit;
 
     const filter = { recipient: req.user._id };
     if (unread === "true") {
@@ -18,8 +19,8 @@ router.get("/", async (req, res) => {
     const notifications = await Notification.find(filter)
       .populate("sender", "name profilePicture")
       .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(parsedLimit);
+      .skip(parseInt(skip))
+      .limit(parseInt(limit));
 
     const total = await Notification.countDocuments(filter);
     const unreadCount = await Notification.countDocuments({
@@ -31,8 +32,8 @@ router.get("/", async (req, res) => {
       notifications,
       unreadCount,
       pagination: {
-        currentPage: parsedPage,
-        totalPages: Math.ceil(total / parsedLimit),
+        currentPage: parseInt(page),
+        totalPages: Math.ceil(total / limit),
         totalItems: total,
       },
     });
@@ -42,6 +43,7 @@ router.get("/", async (req, res) => {
   }
 });
 
+// Mark notification as read
 router.patch("/:id/read", async (req, res) => {
   try {
     const notification = await Notification.findOneAndUpdate(
@@ -61,6 +63,7 @@ router.patch("/:id/read", async (req, res) => {
   }
 });
 
+// Mark all notifications as read
 router.patch("/read-all", async (req, res) => {
   try {
     await Notification.updateMany(
@@ -75,6 +78,7 @@ router.patch("/read-all", async (req, res) => {
   }
 });
 
+// Delete notification
 router.delete("/:id", async (req, res) => {
   try {
     const notification = await Notification.findOneAndDelete({
@@ -93,6 +97,7 @@ router.delete("/:id", async (req, res) => {
   }
 });
 
+// Update FCM token
 router.post("/fcm-token", async (req, res) => {
   try {
     const { token } = req.body;
@@ -112,3 +117,23 @@ router.post("/fcm-token", async (req, res) => {
 });
 
 export default router;
+// Test route to send a notification to a device token
+// Test route to send a notification to a device token
+router.post("/test", async (req, res) => {
+  const { token, title, body } = req.body;
+  if (!token || !title || !body) {
+    return res
+      .status(400)
+      .json({ message: "token, title, and body are required" });
+  }
+  const message = {
+    notification: { title, body },
+    token,
+  };
+  try {
+    await firebaseAdmin.messaging().send(message);
+    res.status(200).json({ success: true, message: "Notification sent!" });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});

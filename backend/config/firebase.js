@@ -1,27 +1,21 @@
-import admin from "firebase-admin";
-import dotenv from "dotenv";
+import admin from 'firebase-admin';
+import dotenv from 'dotenv';
 
 dotenv.config();
 
-let serviceAccount = null;
-if (process.env.FIREBASE_SERVICE_ACCOUNT) {
-  try {
-    serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-  } catch (error) {
-    console.warn("FIREBASE_SERVICE_ACCOUNT is not valid JSON.");
-  }
-}
+// Initialize Firebase Admin SDK
+const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT 
+  ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)
+  : null;
 
-if (serviceAccount && admin.apps.length === 0) {
+if (serviceAccount) {
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount),
-    storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET
   });
-} else if (!serviceAccount) {
-  console.warn(
-    "Firebase service account not configured. Push notifications are disabled."
-  );
+} else {
+  console.warn('Firebase service account not configured. File uploads will not work.');
 }
 
 export const firebaseAdmin = admin;
-export const bucket = admin.apps.length ? admin.storage().bucket() : null;
+export const bucket = serviceAccount ? admin.storage().bucket() : null;

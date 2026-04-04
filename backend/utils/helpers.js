@@ -1,6 +1,6 @@
-import { bucket } from "../config/firebase.js";
-import path from "path";
-import axios from "axios";
+import { bucket } from '../config/firebase.js';
+import path from 'path';
+import axios from 'axios'; // Add axios import
 
 export const uploadFileToFirebase = async (file, folderPath) => {
   if (!bucket) {
@@ -26,6 +26,7 @@ export const uploadFileToFirebase = async (file, folderPath) => {
 };
 
 export const generateImpactScore = async (ideaData) => {
+  // Use OpenRouter AI to generate impact score
   const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
   const OPENROUTER_API_URL = process.env.OPENROUTER_API_URL;
 
@@ -51,14 +52,17 @@ export const generateImpactScore = async (ideaData) => {
           Authorization: `Bearer ${OPENROUTER_API_KEY}`,
           "Content-Type": "application/json",
         },
-      },
+      }
     );
 
+    // Extract the score from the AI response
     const aiContent = response.data.choices?.[0]?.message?.content || "";
+    // Parse the score as an integer (ensure it's between 0-100)
     const score = Math.min(100, Math.max(0, parseInt(aiContent, 10) || 0));
     return score;
   } catch (error) {
     console.error("AI impact score error:", error?.response?.data || error);
+    // Fallback to a default score if AI fails
     return 50;
   }
 };

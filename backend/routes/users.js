@@ -8,9 +8,10 @@ import { validateRequest, schemas } from "../middleware/validation.js";
 const router = express.Router();
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit for profile pictures
 });
 
+// Change password
 router.post("/change-password", async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
@@ -38,13 +39,14 @@ router.post("/change-password", async (req, res) => {
   }
 });
 
+// Update notification preferences
 router.put("/notifications", async (req, res) => {
   try {
     const { enabled } = req.body;
     const user = await User.findByIdAndUpdate(
       req.user._id,
       { notificationsEnabled: !!enabled },
-      { new: true },
+      { new: true }
     ).select("-password -fcmToken");
     res.json({ message: "Notification preferences updated.", user });
   } catch (error) {
@@ -53,6 +55,7 @@ router.put("/notifications", async (req, res) => {
   }
 });
 
+// Delete account
 router.delete("/delete", async (req, res) => {
   try {
     await User.findByIdAndDelete(req.user._id);
@@ -63,6 +66,7 @@ router.delete("/delete", async (req, res) => {
   }
 });
 
+// Get user profile
 router.get("/profile/:id?", async (req, res) => {
   try {
     const userId = req.params.id || req.user._id;
@@ -73,29 +77,32 @@ router.get("/profile/:id?", async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
+    // Get user's ideas if innovator
     let ideas = [];
     if (user.userType === "innovator") {
       ideas = await Idea.find({ creator: userId })
         .select(
-          "title category stage currentFunding fundingGoal status createdAt likes",
+          "title category stage currentFunding fundingGoal status createdAt likes"
         )
         .sort({ createdAt: -1 })
         .limit(10);
     }
 
+    // Get investor's investments if investor
     let investments = [];
     if (user.userType === "investor") {
       investments = await Idea.find({ "investments.investor": userId })
         .select(
-          "title category stage currentFunding fundingGoal status createdAt creator investments",
+          "title category stage currentFunding fundingGoal status createdAt creator investments"
         )
         .populate("creator", "name profilePicture")
         .sort({ "investments.investedAt": -1 })
         .limit(20);
-
-      investments = investments.map((idea) => {
+      
+      // Filter and add investment details for this investor
+      investments = investments.map(idea => {
         const investment = idea.investments.find(
-          (inv) => inv.investor.toString() === userId.toString(),
+          inv => inv.investor.toString() === userId.toString()
         );
         return {
           ...idea.toObject(),
@@ -112,60 +119,55 @@ router.get("/profile/:id?", async (req, res) => {
   }
 });
 
-router.put(
-  "/profile",
-  validateRequest(schemas.updateProfile),
-  async (req, res) => {
-    try {
-      const {
-        name,
-        bio,
-        location,
-        company,
-        website,
-        linkedinProfile,
-        expertise,
-        sectorsOfInterest,
-        investmentRange,
-        notificationsEnabled,
-      } = req.body;
+// Update user profile
+router.put("/profile", validateRequest(schemas.updateProfile), async (req, res) => {
+  try {
+    const {
+      name,
+      bio,
+      location,
+      company,
+      website,
+      linkedinProfile,
+      expertise,
+      sectorsOfInterest,
+      investmentRange,
+      notificationsEnabled,
+    } = req.body;
 
-      const updateData = {};
+    const updateData = {};
 
-      if (name !== undefined) updateData.name = name;
-      if (bio !== undefined) updateData.bio = bio;
-      if (location !== undefined) updateData.location = location;
-      if (company !== undefined) updateData.company = company;
-      if (website !== undefined) updateData.website = website;
-      if (linkedinProfile !== undefined)
-        updateData.linkedinProfile = linkedinProfile;
-      if (expertise !== undefined) updateData.expertise = expertise;
-      if (sectorsOfInterest !== undefined)
-        updateData.sectorsOfInterest = sectorsOfInterest;
-      if (investmentRange !== undefined)
-        updateData.investmentRange = investmentRange;
-      if (notificationsEnabled !== undefined)
-        updateData.notificationsEnabled = notificationsEnabled;
+    if (name !== undefined) updateData.name = name;
+    if (bio !== undefined) updateData.bio = bio;
+    if (location !== undefined) updateData.location = location;
+    if (company !== undefined) updateData.company = company;
+    if (website !== undefined) updateData.website = website;
+    if (linkedinProfile !== undefined)
+      updateData.linkedinProfile = linkedinProfile;
+    if (expertise !== undefined) updateData.expertise = expertise;
+    if (sectorsOfInterest !== undefined) updateData.sectorsOfInterest = sectorsOfInterest;
+    if (investmentRange !== undefined) updateData.investmentRange = investmentRange;
+    if (notificationsEnabled !== undefined) updateData.notificationsEnabled = notificationsEnabled;
 
-      const user = await User.findByIdAndUpdate(req.user._id, updateData, {
-        new: true,
-        runValidators: true,
-      }).select("-password -fcmToken");
+    const user = await User.findByIdAndUpdate(req.user._id, updateData, {
+      new: true,
+      runValidators: true,
+    }).select("-password -fcmToken");
 
-      res.json({
-        message: "Profile updated successfully",
-        user,
-      });
-    } catch (error) {
-      console.error("Update profile error:", error);
-      res.status(400).json({
-        message: "Update failed",
-        error: error.message,
-      });
-    }
-  },
-);
+    res.json({
+      message: "Profile updated successfully",
+      user,
+    });
+  } catch (error) {
+    console.error("Update profile error:", error);
+    res.status(400).json({
+      message: "Update failed",
+      error: error.message,
+    });
+  }
+});
 
+// Upload profile picture
 router.post(
   "/profile-picture",
   upload.single("profilePicture"),
@@ -177,7 +179,7 @@ router.post(
 
       const imageUrl = await uploadFileToFirebase(
         req.file,
-        `profiles/${req.user._id}`,
+        `profiles/${req.user._id}`
       );
 
       req.user.profilePicture = imageUrl;
@@ -191,15 +193,14 @@ router.post(
       console.error("Upload profile picture error:", error);
       res.status(500).json({ message: "Server error" });
     }
-  },
+  }
 );
 
+// Search users
 router.get("/search", async (req, res) => {
   try {
     const { q, type, page = 1, limit = 20 } = req.query;
-    const parsedPage = parseInt(page);
-    const parsedLimit = parseInt(limit);
-    const skip = (parsedPage - 1) * parsedLimit;
+    const skip = (page - 1) * limit;
 
     if (!q) {
       return res.status(400).json({ message: "Search query is required" });
@@ -221,16 +222,16 @@ router.get("/search", async (req, res) => {
       .select(
         "name profilePicture company bio userType sectorsOfInterest reputationScore"
       )
-      .skip(skip)
-      .limit(parsedLimit);
+      .skip(parseInt(skip))
+      .limit(parseInt(limit));
 
     const total = await User.countDocuments(filter);
 
     res.json({
       users,
       pagination: {
-        currentPage: parsedPage,
-        totalPages: Math.ceil(total / parsedLimit),
+        currentPage: parseInt(page),
+        totalPages: Math.ceil(total / limit),
         totalItems: total,
       },
     });
@@ -240,6 +241,7 @@ router.get("/search", async (req, res) => {
   }
 });
 
+// Get user statistics
 router.get("/stats", async (req, res) => {
   try {
     const stats = {};
@@ -249,30 +251,30 @@ router.get("/stats", async (req, res) => {
 
       stats.totalIdeas = ideas.length;
       stats.publishedIdeas = ideas.filter(
-        (idea) => idea.status === "published",
+        (idea) => idea.status === "published"
       ).length;
       stats.totalFunding = ideas.reduce(
         (sum, idea) => sum + idea.currentFunding,
-        0,
+        0
       );
       stats.totalLikes = ideas.reduce(
         (sum, idea) => sum + idea.likes.length,
-        0,
+        0
       );
       stats.totalViews = ideas.reduce((sum, idea) => sum + idea.views, 0);
-    } else {
-      const investments = await Idea.find({
+    } else if (req.user.userType === "investor") {
+      const investedIdeas = await Idea.find({
         "investments.investor": req.user._id,
       });
 
-      stats.totalInvestments = investments.length;
-      stats.totalInvested = investments.reduce((sum, idea) => {
-        const investment = idea.investments.find(
-          (inv) => inv.investor.toString() === req.user._id.toString(),
-        );
-        return sum + (investment?.amount || 0);
-      }, 0);
+      stats.totalInvestments = req.user.totalInvestments;
       stats.successfulInvestments = req.user.successfulInvestments;
+      stats.totalInvested = investedIdeas.reduce((sum, idea) => {
+        const investment = idea.investments.find(
+          (inv) => inv.investor.toString() === req.user._id.toString()
+        );
+        return sum + (investment ? investment.amount : 0);
+      }, 0);
       stats.reputationScore = req.user.reputationScore;
     }
 
@@ -282,4 +284,5 @@ router.get("/stats", async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 });
+
 export default router;
