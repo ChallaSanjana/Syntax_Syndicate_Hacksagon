@@ -128,6 +128,15 @@ export const api = {
     editIdea: (id, data) => axiosInstance.put(`/ideas/${id}`, data),
     likeIdea: (id) => axiosInstance.post(`/ideas/${id}/like`),
     addComment: (id, data) => axiosInstance.post(`/ideas/${id}/comments`, data),
+    getComments: (id) => axiosInstance.get(`/ideas/${id}/comments`),
+    deleteComment: (id, commentId) =>
+      axiosInstance.delete(`/ideas/${id}/comments/${commentId}`),
+    getMilestones: (id) => axiosInstance.get(`/ideas/${id}/milestones`),
+    addMilestone: (id, data) => axiosInstance.post(`/ideas/${id}/milestones`, data),
+    updateMilestone: (id, milestoneId, data) =>
+      axiosInstance.put(`/ideas/${id}/milestones/${milestoneId}`, data),
+    deleteMilestone: (id, milestoneId) =>
+      axiosInstance.delete(`/ideas/${id}/milestones/${milestoneId}`),
     requestCollaboration: (id) =>
       axiosInstance.post(`/ideas/${id}/collaborate`),
   },
