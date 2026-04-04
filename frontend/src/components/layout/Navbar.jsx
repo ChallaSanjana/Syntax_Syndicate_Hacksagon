@@ -1,20 +1,37 @@
 import React, { useState } from "react";
 import { useTheme } from "../../context/ThemeContext";
-import { Moon, Sun, Lightbulb, User, LogOut, Menu, X, Settings } from "lucide-react";
+import {
+  Moon,
+  Sun,
+  Lightbulb,
+  User,
+  LogOut,
+  Menu,
+  X,
+  Settings,
+  MessageSquare,
+  Bell,
+} from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useSocket } from "../../context/SocketContext";
 import { motion, AnimatePresence } from "framer-motion";
 
 const Navbar = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const { user, logout } = useAuth();
+  const { notifications } = useSocket();
   const location = useLocation();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
 
+  const unreadNotifications = notifications.filter((item) => !item.read).length;
+
   const navigationItems = [
     { name: "Profile", href: "/profile", icon: User },
+    { name: "Chat", href: "/chat", icon: MessageSquare },
+    { name: "Notifications", href: "/notifications", icon: Bell },
     { name: "Settings", href: "/settings", icon: Settings },
   ];
 
@@ -73,6 +90,18 @@ const Navbar = () => {
                 <Moon className="w-5 h-5 text-slate-700" />
               )}
             </button>
+
+            <Link
+              to="/notifications"
+              className="relative p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors"
+            >
+              <Bell className="w-5 h-5" />
+              {unreadNotifications > 0 && (
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-medium">
+                  {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                </span>
+              )}
+            </Link>
 
             {/* Profile dropdown */}
             <div className="relative">

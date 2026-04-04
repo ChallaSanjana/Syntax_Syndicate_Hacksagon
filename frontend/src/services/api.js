@@ -105,9 +105,32 @@ export const api = {
     },
     changePassword: (data) =>
       axiosInstance.post("/users/change-password", data),
+    searchUsers: (params) => axiosInstance.get("/users/search", { params }),
     updateNotifications: (enabled) =>
       axiosInstance.put("/users/notifications", { enabled }),
     deleteAccount: () => axiosInstance.delete("/users/delete"),
+  },
+
+  // Chat endpoints
+  chat: {
+    getChats: () => axiosInstance.get("/chat"),
+    createChat: (data) => axiosInstance.post("/chat/create", data),
+    getMessages: (chatId, params) =>
+      axiosInstance.get(`/chat/${chatId}/messages`, { params }),
+    sendMessage: (chatId, data) =>
+      axiosInstance.post(`/chat/${chatId}/messages`, data),
+    markAsRead: (chatId) => axiosInstance.post(`/chat/${chatId}/read`),
+  },
+
+  // Notification endpoints
+  notifications: {
+    getNotifications: (params) =>
+      axiosInstance.get("/notifications", { params }),
+    markAsRead: (id) => axiosInstance.patch(`/notifications/${id}/read`),
+    markAllAsRead: () => axiosInstance.patch("/notifications/read-all"),
+    deleteNotification: (id) => axiosInstance.delete(`/notifications/${id}`),
+    updateFCMToken: (token) =>
+      axiosInstance.post("/notifications/fcm-token", { token }),
   },
 };
 
