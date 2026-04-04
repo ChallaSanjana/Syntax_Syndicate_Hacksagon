@@ -37,7 +37,7 @@ const LoginPage = () => {
       const result = await login(data.email, data.password);
 
       if (result.success) {
-        navigate("/profile");
+        navigate("/dashboard");
       } else {
         setError("root", { message: result.error });
       }

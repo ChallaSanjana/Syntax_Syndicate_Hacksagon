@@ -1,6 +1,16 @@
 import React, { useState } from "react";
 import { useTheme } from "../../context/ThemeContext";
-import { Moon, Sun, Lightbulb, User, LogOut, Menu, X, Settings } from "lucide-react";
+import {
+  Moon,
+  Sun,
+  Lightbulb,
+  Home,
+  User,
+  LogOut,
+  Menu,
+  X,
+  Settings,
+} from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,8 +24,8 @@ const Navbar = () => {
   const { theme, toggleTheme } = useTheme();
 
   const navigationItems = [
-    { name: "Profile", href: "/profile", icon: User },
-    { name: "Settings", href: "/settings", icon: Settings },
+    { name: "Dashboard", href: "/dashboard", icon: Home },
+    { name: "Ideas", href: "/ideas", icon: Lightbulb },
   ];
 
   const handleLogout = () => {
