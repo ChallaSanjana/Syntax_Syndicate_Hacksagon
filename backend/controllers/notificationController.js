@@ -18,9 +18,9 @@ export const sendNotification = async (notificationData) => {
 
     io.to(`user_${recipient._id}`).emit("new_notification", notification);
 
-    if (recipient.fcmToken && firebaseAdmin.messaging && firebaseAdmin.apps.length) {
+    if (recipient.fcmToken && firebaseAdmin.apps.length) {
       try {
-        await firebaseAdmin.messaging().send({
+        const message = {
           notification: {
             title: notificationData.title,
             body: notificationData.message,
@@ -31,8 +31,11 @@ export const sendNotification = async (notificationData) => {
             notificationId: notification._id.toString(),
           },
           token: recipient.fcmToken,
-        });
+        };
+
+        await firebaseAdmin.messaging().send(message);
       } catch (fcmError) {
+        console.error("FCM Error:", fcmError);
         if (
           fcmError.code === "messaging/invalid-registration-token" ||
           fcmError.code === "messaging/registration-token-not-registered"
@@ -51,18 +54,22 @@ export const sendNotification = async (notificationData) => {
     ];
 
     if (emailNotificationTypes.includes(notificationData.type)) {
-      await sendEmail({
-        to: recipient.email,
-        subject: notificationData.title,
-        template: "notification",
-        data: {
-          recipientName: recipient.name,
-          title: notificationData.title,
-          message: notificationData.message,
-          actionUrl: notificationData.actionUrl,
-          senderName: notification.sender?.name,
-        },
-      });
+      try {
+        await sendEmail({
+          to: recipient.email,
+          subject: notificationData.title,
+          template: "notification",
+          data: {
+            recipientName: recipient.name,
+            title: notificationData.title,
+            message: notificationData.message,
+            actionUrl: notificationData.actionUrl,
+            senderName: notification.sender?.name,
+          },
+        });
+      } catch (emailError) {
+        console.error("Email notification error:", emailError);
+      }
     }
 
     return notification;
@@ -73,17 +80,30 @@ export const sendNotification = async (notificationData) => {
 };
 
 export const markNotificationAsRead = async (notificationId, userId) => {
-  return Notification.findOneAndUpdate(
-    { _id: notificationId, recipient: userId },
-    { read: true, readAt: new Date() },
-    { new: true }
-  );
+  try {
+    const notification = await Notification.findOneAndUpdate(
+      { _id: notificationId, recipient: userId },
+      { read: true, readAt: new Date() },
+      { new: true },
+    );
+
+    return notification;
+  } catch (error) {
+    console.error("Mark notification read error:", error);
+    throw error;
+  }
 };
 
 export const getUnreadNotificationsCount = async (userId) => {
   try {
-    return await Notification.countDocuments({ recipient: userId, read: false });
+    const count = await Notification.countDocuments({
+      recipient: userId,
+      read: false,
+    });
+
+    return count;
   } catch (error) {
+    console.error("Get unread count error:", error);
     return 0;
   }
 };

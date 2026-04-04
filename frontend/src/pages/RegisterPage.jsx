@@ -40,7 +40,7 @@ const RegisterPage = () => {
       const result = await registerUser(data);
 
       if (result.success) {
-        navigate("/profile");
+        navigate("/dashboard");
       } else {
         setError("root", { message: result.error });
       }

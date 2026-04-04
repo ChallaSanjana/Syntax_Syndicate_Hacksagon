@@ -4,6 +4,7 @@ import {
   Moon,
   Sun,
   Lightbulb,
+  Home,
   User,
   LogOut,
   Menu,
@@ -29,9 +30,10 @@ const Navbar = () => {
   const unreadNotifications = notifications.filter((item) => !item.read).length;
 
   const navigationItems = [
-    { name: "Profile", href: "/profile", icon: User },
+    { name: "Dashboard", href: "/dashboard", icon: Home },
+    { name: "Ideas", href: "/ideas", icon: Lightbulb },
     { name: "Chat", href: "/chat", icon: MessageSquare },
-    { name: "Notifications", href: "/notifications", icon: Bell },
+    { name: "Profile", href: "/profile", icon: User },
     { name: "Settings", href: "/settings", icon: Settings },
   ];
 

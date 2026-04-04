@@ -90,6 +90,7 @@ export const api = {
     login: (data) => axiosInstance.post("/auth/login", data),
     register: (data) => axiosInstance.post("/auth/register", data),
     getCurrentUser: () => axiosInstance.get("/auth/me"),
+    logout: () => axiosInstance.post("/auth/logout"),
   },
 
   // User endpoints
@@ -109,6 +110,37 @@ export const api = {
     updateNotifications: (enabled) =>
       axiosInstance.put("/users/notifications", { enabled }),
     deleteAccount: () => axiosInstance.delete("/users/delete"),
+    getStats: () => axiosInstance.get("/users/stats"),
+  },
+
+  // Ideas endpoints
+  ideas: {
+    getIdeas: (params) => axiosInstance.get("/ideas", { params }),
+    getIdea: (id) => axiosInstance.get(`/ideas/${id}`),
+    createIdea: (data) => axiosInstance.post("/ideas", data),
+    uploadFiles: (ideaId, files) => {
+      const formData = new FormData();
+      files.forEach((file) => formData.append("files", file));
+      return axiosInstance.post(`/ideas/${ideaId}/upload`, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+    },
+    editIdea: (id, data) => axiosInstance.put(`/ideas/${id}`, data),
+    likeIdea: (id) => axiosInstance.post(`/ideas/${id}/like`),
+    addComment: (id, data) => axiosInstance.post(`/ideas/${id}/comments`, data),
+    requestCollaboration: (id) =>
+      axiosInstance.post(`/ideas/${id}/collaborate`),
+  },
+
+  // Investor endpoints
+  investors: {
+    getLeaderboard: (params) =>
+      axiosInstance.get("/investors/leaderboard", { params }),
+    getSectorRoom: (sector, params) =>
+      axiosInstance.get(`/investors/rooms/${sector}`, { params }),
+    makeInvestment: (ideaId, data) =>
+      axiosInstance.post(`/investors/invest/${ideaId}`, data),
+    getMyInvestments: () => axiosInstance.get("/investors/my-investments"),
   },
 
   // Chat endpoints

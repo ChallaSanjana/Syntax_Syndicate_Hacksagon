@@ -7,6 +7,11 @@ import LoadingSpinner from "./components/ui/LoadingSpinner";
 
 const LoginPage = React.lazy(() => import("./pages/LoginPage"));
 const RegisterPage = React.lazy(() => import("./pages/RegisterPage"));
+const HomePage = React.lazy(() => import("./pages/HomePage"));
+const DashboardPage = React.lazy(() => import("./pages/DashboardPage"));
+const IdeasPage = React.lazy(() => import("./pages/IdeasPage"));
+const CreateIdeaPage = React.lazy(() => import("./pages/CreateIdeaPage"));
+const IdeaDetailPage = React.lazy(() => import("./pages/IdeaDetailPage"));
 const ProfilePage = React.lazy(() => import("./pages/ProfilePage"));
 const SettingsPage = React.lazy(() => import("./pages/SettingsPage"));
 const ChatPage = React.lazy(() => import("./pages/ChatPage"));
@@ -39,7 +44,7 @@ const PublicRoute = ({ children }) => {
     );
   }
 
-  return user ? <Navigate to="/profile" /> : children;
+  return user ? <Navigate to="/dashboard" /> : children;
 };
 
 function App() {
@@ -61,7 +66,11 @@ function App() {
             {/* Public routes */}
             <Route
               path="/"
-              element={<Navigate to={user ? "/profile" : "/login"} />}
+              element={
+                <PublicRoute>
+                  <HomePage />
+                </PublicRoute>
+              }
             />
             <Route
               path="/login"
@@ -84,6 +93,38 @@ function App() {
               element={
                 <ProtectedRoute>
                   <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/ideas"
+              element={
+                <ProtectedRoute>
+                  <IdeasPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/ideas/create"
+              element={
+                <ProtectedRoute>
+                  <CreateIdeaPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/ideas/:id"
+              element={
+                <ProtectedRoute>
+                  <IdeaDetailPage />
                 </ProtectedRoute>
               }
             />
