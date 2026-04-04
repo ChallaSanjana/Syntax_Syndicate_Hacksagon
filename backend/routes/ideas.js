@@ -321,6 +321,203 @@ router.post(
   }
 );
 
+// Get comments for an idea
+router.get("/:id/comments", async (req, res) => {
+  try {
+    const idea = await Idea.findById(req.params.id).populate(
+      "comments.user",
+      "name profilePicture"
+    );
+
+    if (!idea) {
+      return res.status(404).json({ message: "Idea not found" });
+    }
+
+    const comments = [...(idea.comments || [])].sort(
+      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+    );
+
+    res.json({ comments, count: comments.length });
+  } catch (error) {
+    console.error("Get comments error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// Delete own comment from an idea
+router.delete("/:id/comments/:commentId", async (req, res) => {
+  try {
+    const { id, commentId } = req.params;
+    const idea = await Idea.findById(id);
+
+    if (!idea) {
+      return res.status(404).json({ message: "Idea not found" });
+    }
+
+    const comment = idea.comments.id(commentId);
+    if (!comment) {
+      return res.status(404).json({ message: "Comment not found" });
+    }
+
+    const isCommentOwner = comment.user.toString() === req.user._id.toString();
+    const isIdeaCreator = idea.creator.toString() === req.user._id.toString();
+
+    if (!isCommentOwner && !isIdeaCreator) {
+      return res.status(403).json({ message: "Not authorized to delete this comment" });
+    }
+
+    comment.deleteOne();
+    await idea.save();
+
+    res.json({ message: "Comment deleted successfully" });
+  } catch (error) {
+    console.error("Delete comment error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// Add a milestone to an idea
+router.post(
+  "/:id/milestones",
+  validateRequest(schemas.addMilestone),
+  async (req, res) => {
+    try {
+      const idea = await Idea.findById(req.params.id);
+
+      if (!idea) {
+        return res.status(404).json({ message: "Idea not found" });
+      }
+
+      if (idea.creator.toString() !== req.user._id.toString()) {
+        return res.status(403).json({ message: "Not authorized" });
+      }
+
+      idea.milestones.push({
+        title: req.body.title,
+        description: req.body.description || "",
+        targetAmount: req.body.targetAmount,
+      });
+
+      await idea.save();
+
+      res.status(201).json({
+        message: "Milestone added successfully",
+        milestone: idea.milestones[idea.milestones.length - 1],
+      });
+    } catch (error) {
+      console.error("Add milestone error:", error);
+      res.status(500).json({ message: "Server error" });
+    }
+  }
+);
+
+// Update a milestone on an idea
+router.put(
+  "/:id/milestones/:milestoneId",
+  validateRequest(schemas.updateMilestone),
+  async (req, res) => {
+    try {
+      const { id, milestoneId } = req.params;
+      const idea = await Idea.findById(id);
+
+      if (!idea) {
+        return res.status(404).json({ message: "Idea not found" });
+      }
+
+      if (idea.creator.toString() !== req.user._id.toString()) {
+        return res.status(403).json({ message: "Not authorized" });
+      }
+
+      const milestone = idea.milestones.id(milestoneId);
+      if (!milestone) {
+        return res.status(404).json({ message: "Milestone not found" });
+      }
+
+      if (req.body.title !== undefined) milestone.title = req.body.title;
+      if (req.body.description !== undefined)
+        milestone.description = req.body.description;
+      if (req.body.targetAmount !== undefined)
+        milestone.targetAmount = req.body.targetAmount;
+
+      if (req.body.achieved !== undefined) {
+        milestone.achieved = req.body.achieved;
+        milestone.achievedAt = req.body.achieved ? new Date() : null;
+      }
+
+      await idea.save();
+
+      res.json({ message: "Milestone updated successfully", milestone });
+    } catch (error) {
+      console.error("Update milestone error:", error);
+      res.status(500).json({ message: "Server error" });
+    }
+  }
+);
+
+// Delete a milestone from an idea
+router.delete("/:id/milestones/:milestoneId", async (req, res) => {
+  try {
+    const { id, milestoneId } = req.params;
+    const idea = await Idea.findById(id);
+
+    if (!idea) {
+      return res.status(404).json({ message: "Idea not found" });
+    }
+
+    if (idea.creator.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+
+    const milestone = idea.milestones.id(milestoneId);
+    if (!milestone) {
+      return res.status(404).json({ message: "Milestone not found" });
+    }
+
+    milestone.deleteOne();
+    await idea.save();
+
+    res.json({ message: "Milestone deleted successfully" });
+  } catch (error) {
+    console.error("Delete milestone error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// Get milestone progress summary for an idea
+router.get("/:id/milestones", async (req, res) => {
+  try {
+    const idea = await Idea.findById(req.params.id).select(
+      "milestones currentFunding fundingGoal"
+    );
+
+    if (!idea) {
+      return res.status(404).json({ message: "Idea not found" });
+    }
+
+    const milestones = idea.milestones || [];
+    const completed = milestones.filter((m) => m.achieved).length;
+    const progress = milestones.length
+      ? Math.round((completed / milestones.length) * 100)
+      : 0;
+
+    res.json({
+      milestones,
+      summary: {
+        total: milestones.length,
+        completed,
+        progress,
+        fundingProgress: Math.min(
+          100,
+          Math.round((idea.currentFunding / Math.max(idea.fundingGoal, 1)) * 100)
+        ),
+      },
+    });
+  } catch (error) {
+    console.error("Get milestones error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 // Request to join as collaborator
 router.post("/:id/collaborate", async (req, res) => {
   try {
