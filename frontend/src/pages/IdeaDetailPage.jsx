@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
-  Heart,
-  MessageSquare,
   Share2,
   Eye,
   Star,
@@ -11,7 +9,6 @@ import {
   Calendar,
   Tag,
   ArrowLeft,
-  Send,
   UserPlus,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -21,6 +18,11 @@ import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
 import LoadingSpinner from "../components/ui/LoadingSpinner";
 import Modal from "../components/ui/Modal";
+import LikeButton from "../components/LikeButton";
+import CommentSection from "../components/CommentSection";
+import MilestoneTracker from "../components/MilestoneTracker";
+import IdeaStats from "../components/IdeaStats";
+import IdeaAuthor from "../components/IdeaAuthor";
 import toast from "react-hot-toast";
 
 const IdeaDetailPage = () => {
@@ -31,6 +33,7 @@ const IdeaDetailPage = () => {
   const [investmentAmount, setInvestmentAmount] = useState("");
   const [investmentTerms, setInvestmentTerms] = useState("");
   const [showInvestmentModal, setShowInvestmentModal] = useState(false);
+  const [deletingCommentId, setDeletingCommentId] = useState("");
 
   const { data: ideaData, isLoading } = useQuery(
     ["idea", id],
@@ -60,6 +63,38 @@ const IdeaDetailPage = () => {
       },
       onError: (error) => {
         toast.error(error.response?.data?.message || "Failed to add comment");
+      },
+    },
+  );
+
+  const deleteCommentMutation = useMutation(
+    (commentId) => api.ideas.deleteComment(id, commentId),
+    {
+      onMutate: (commentId) => {
+        setDeletingCommentId(commentId);
+      },
+      onSuccess: () => {
+        queryClient.invalidateQueries(["idea", id]);
+        toast.success("Comment deleted");
+      },
+      onError: (error) => {
+        toast.error(error.response?.data?.message || "Failed to delete comment");
+      },
+      onSettled: () => {
+        setDeletingCommentId("");
+      },
+    },
+  );
+
+  const milestoneMutation = useMutation(
+    ({ milestoneId, achieved }) =>
+      api.ideas.updateMilestone(id, milestoneId, { achieved }),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries(["idea", id]);
+      },
+      onError: (error) => {
+        toast.error(error.response?.data?.message || "Failed to update milestone");
       },
     },
   );
@@ -140,6 +175,17 @@ const IdeaDetailPage = () => {
 
   const handleCollaboration = () => {
     collaborationMutation.mutate();
+  };
+
+  const handleDeleteComment = (commentId) => {
+    deleteCommentMutation.mutate(commentId);
+  };
+
+  const handleToggleMilestone = (milestone) => {
+    milestoneMutation.mutate({
+      milestoneId: milestone._id,
+      achieved: !milestone.achieved,
+    });
   };
 
   const isLiked = idea?.likes?.some((like) => like.user._id === user?._id);
@@ -255,16 +301,12 @@ const IdeaDetailPage = () => {
                 </div>
 
                 <div className="flex items-center space-x-3 mb-6">
-                  <Button
-                    variant={isLiked ? "primary" : "outline"}
-                    onClick={handleLike}
+                  <LikeButton
+                    isLiked={isLiked}
+                    likesCount={idea.likes?.length || 0}
+                    onLike={handleLike}
                     loading={likeMutation.isLoading}
-                  >
-                    <Heart
-                      className={`w-4 h-4 mr-2 ${isLiked ? "fill-current" : ""}`}
-                    />
-                    {idea.likes?.length || 0}
-                  </Button>
+                  />
 
                   <Button variant="outline">
                     <Share2 className="w-4 h-4 mr-2" />
@@ -355,83 +397,22 @@ const IdeaDetailPage = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Comments ({idea.comments?.length || 0})
-              </h3>
-
-              <form onSubmit={handleComment} className="mb-6">
-                <div className="flex space-x-3">
-                  <img
-                    src={
-                      user?.profilePicture ||
-                      `https://ui-avatars.com/api/?name=${user?.name}&background=667eea&color=fff`
-                    }
-                    alt={user?.name}
-                    className="w-10 h-10 rounded-full object-cover"
-                  />
-                  <div className="flex-1">
-                    <Input
-                      placeholder="Add a comment..."
-                      value={comment}
-                      onChange={(event) => setComment(event.target.value)}
-                      className="mb-2"
-                    />
-                    <Button
-                      type="submit"
-                      size="sm"
-                      disabled={!comment.trim()}
-                      loading={commentMutation.isLoading}
-                    >
-                      <Send className="w-4 h-4 mr-2" />
-                      Comment
-                    </Button>
-                  </div>
-                </div>
-              </form>
-
-              <div className="space-y-4">
-                {idea.comments?.map((commentItem, index) => (
-                  <div key={index} className="flex space-x-3">
-                    <img
-                      src={
-                        commentItem.user?.profilePicture ||
-                        `https://ui-avatars.com/api/?name=${commentItem.user?.name}&background=667eea&color=fff`
-                      }
-                      alt={commentItem.user?.name}
-                      className="w-8 h-8 rounded-full object-cover"
-                    />
-                    <div className="flex-1">
-                      <div className="bg-gray-50 rounded-lg p-3">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-sm font-medium text-gray-900">
-                            {commentItem.user?.name}
-                          </span>
-                          <span className="text-xs text-gray-500">
-                            {new Date(
-                              commentItem.createdAt,
-                            ).toLocaleDateString()}
-                          </span>
-                        </div>
-                        <p className="text-sm text-gray-700">
-                          {commentItem.content}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-
-                {(!idea.comments || idea.comments.length === 0) && (
-                  <div className="text-center py-8">
-                    <MessageSquare className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                    <p className="text-gray-600">No comments yet.</p>
-                  </div>
-                )}
-              </div>
-            </div>
+            <CommentSection
+              comments={idea.comments || []}
+              user={user}
+              onAddComment={(value) => commentMutation.mutate(value)}
+              onDeleteComment={handleDeleteComment}
+              adding={commentMutation.isLoading}
+              deletingCommentId={deletingCommentId}
+              canDelete={(commentItem) =>
+                commentItem?.user?._id === user?._id || idea?.creator?._id === user?._id
+              }
+            />
           </div>
 
           <div className="space-y-6">
+            <IdeaStats idea={idea} />
+
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">
                 Funding Progress
@@ -459,46 +440,13 @@ const IdeaDetailPage = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Team</h3>
-              <div className="space-y-3">
-                <div className="flex items-center">
-                  <img
-                    src={
-                      idea.creator?.profilePicture ||
-                      `https://ui-avatars.com/api/?name=${idea.creator?.name}&background=667eea&color=fff`
-                    }
-                    alt={idea.creator?.name}
-                    className="w-10 h-10 rounded-full object-cover mr-3"
-                  />
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">
-                      {idea.creator?.name}
-                    </p>
-                    <p className="text-xs text-gray-500">Founder</p>
-                  </div>
-                </div>
+            <MilestoneTracker
+              milestones={idea.milestones || []}
+              onToggleMilestone={handleToggleMilestone}
+              isOwner={idea.creator?._id === user?._id}
+            />
 
-                {idea.collaborators?.map((collaborator, index) => (
-                  <div key={index} className="flex items-center">
-                    <img
-                      src={
-                        collaborator.user?.profilePicture ||
-                        `https://ui-avatars.com/api/?name=${collaborator.user?.name}&background=667eea&color=fff`
-                      }
-                      alt={collaborator.user?.name}
-                      className="w-10 h-10 rounded-full object-cover mr-3"
-                    />
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">
-                        {collaborator.user?.name}
-                      </p>
-                      <p className="text-xs text-gray-500">Collaborator</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <IdeaAuthor creator={idea.creator} />
           </div>
         </div>
       </div>
