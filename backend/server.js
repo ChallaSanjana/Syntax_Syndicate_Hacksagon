@@ -11,6 +11,8 @@ import connectDB from "./config/database.js";
 import "./config/firebase.js";
 import authRoutes from "./routes/auth.js";
 import userRoutes from "./routes/users.js";
+import chatRoutes from "./routes/chat.js";
+import notificationRoutes from "./routes/notifications.js";
 import { authMiddleware } from "./middleware/auth.js";
 import { setupSocketHandlers } from "./controllers/socketController.js";
 
@@ -101,6 +103,8 @@ app.use(express.urlencoded({ extended: true }));
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", authMiddleware, userRoutes);
+app.use("/api/chat", authMiddleware, chatRoutes);
+app.use("/api/notifications", authMiddleware, notificationRoutes);
 
 // Health check
 app.get("/health", (req, res) => {

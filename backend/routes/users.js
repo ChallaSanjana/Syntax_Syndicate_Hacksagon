@@ -156,4 +156,51 @@ router.post(
   }
 );
 
+// Search users
+router.get("/search", async (req, res) => {
+  try {
+    const { q, type, page = 1, limit = 20 } = req.query;
+    const parsedPage = parseInt(page);
+    const parsedLimit = parseInt(limit);
+    const skip = (parsedPage - 1) * parsedLimit;
+
+    if (!q) {
+      return res.status(400).json({ message: "Search query is required" });
+    }
+
+    const filter = {
+      $or: [
+        { name: { $regex: q, $options: "i" } },
+        { company: { $regex: q, $options: "i" } },
+        { bio: { $regex: q, $options: "i" } },
+      ],
+    };
+
+    if (type && ["innovator", "investor"].includes(type)) {
+      filter.userType = type;
+    }
+
+    const users = await User.find(filter)
+      .select(
+        "name profilePicture company bio userType sectorsOfInterest reputationScore"
+      )
+      .skip(skip)
+      .limit(parsedLimit);
+
+    const total = await User.countDocuments(filter);
+
+    res.json({
+      users,
+      pagination: {
+        currentPage: parsedPage,
+        totalPages: Math.ceil(total / parsedLimit),
+        totalItems: total,
+      },
+    });
+  } catch (error) {
+    console.error("Search users error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 export default router;
